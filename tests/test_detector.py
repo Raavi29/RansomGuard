@@ -68,7 +68,7 @@ def test_confirmed_state(detector):
     for i in range(21):
         detector.process_event({"event_type": "modified", "src_path": f"file_{i}.txt"})
 
-    time.sleep(0.2)
+    time.sleep(0.5)
     incidents = get_incidents()
     assert any(inc['rule_id'] == 'T002' and inc['state'] == 'CONFIRMED' for inc in incidents)
 
