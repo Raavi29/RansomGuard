@@ -6,6 +6,7 @@ from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from collections import deque
+from src.evidence import EvidenceCollector
 
 @dataclass
 class Rule:
@@ -49,6 +50,12 @@ class DetectionEngine:
         self.last_alert_time: Dict[str, float] = {}
         self._stop_event = threading.Event()
         self._lock = threading.Lock()
+
+        # Evidence Collection Integration
+        self.evidence_collector = EvidenceCollector(
+            sandbox_path="data/sandbox/",
+            event_log_path="logs/events.jsonl"
+        )
 
         # Start the background detection thread
         self.thread = threading.Thread(target=self._run_detection_loop, daemon=True)
@@ -115,7 +122,7 @@ class DetectionEngine:
         return 0.0
 
     def _handle_alert(self, rule: Rule, measured_value: float, now: float):
-        """Handles persistence of alerts."""
+        """Handles persistence of alerts and triggers evidence collection."""
         incident = Incident(
             incident_id=str(uuid.uuid4()),
             timestamp=datetime.now(timezone.utc).isoformat(),
@@ -128,6 +135,13 @@ class DetectionEngine:
         )
 
         self._log_incident(incident)
+
+        # Trigger forensic evidence collection
+        try:
+            self.evidence_collector.collect(incident)
+        except Exception as e:
+            print(f"Forensic collection failed for {incident.incident_id}: {e}")
+
         self.last_alert_time[rule.rule_id] = now
 
     def _log_incident(self, incident: Incident):
