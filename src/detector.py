@@ -29,8 +29,9 @@ class Incident:
     details: str
 
 class DetectionEngine:
-    def __init__(self, config: Optional[Dict[str, Any]] = None, incident_log: str = "logs/incidents.jsonl"):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, incident_log: str = "logs/incidents.jsonl", sandbox_path: str = "data/sandbox/"):
         self.incident_log = incident_log
+        self.sandbox_path = sandbox_path
 
         # Default Configuration
         if config is None:
@@ -53,8 +54,8 @@ class DetectionEngine:
 
         # Evidence Collection Integration
         self.evidence_collector = EvidenceCollector(
-            sandbox_path="data/sandbox/",
-            event_log_path="logs/events.jsonl"
+            sandbox_path=self.sandbox_path,
+            event_log_path=self.incident_log if "events" in self.incident_log else "logs/events.jsonl"
         )
 
         # Start the background detection thread

@@ -56,13 +56,7 @@ def start_monitoring(sandbox_path, log_file, detector=None):
 
     logging.info(f"Monitoring started on {sandbox_path}. Logging to {log_file}")
     observer.start()
-    try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        logging.info("Stopping monitor...")
-        observer.stop()
-    observer.join()
+    return observer
 
 if __name__ == "__main__":
     # Default configuration
