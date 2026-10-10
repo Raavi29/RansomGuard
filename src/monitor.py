@@ -4,11 +4,14 @@ import logging
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 from src.logger import log_event
+from src.detector import DetectionEngine
+
 
 class RansomGuardHandler(FileSystemEventHandler):
-    def __init__(self, sandbox_path, log_file):
+    def __init__(self, sandbox_path, log_file, detector=None):
         self.sandbox_path = os.path.abspath(sandbox_path)
         self.log_file = log_file
+        self.detector = detector
 
     def _is_inside_sandbox(self, path):
         return os.path.abspath(path).startswith(self.sandbox_path)
@@ -28,6 +31,8 @@ class RansomGuardHandler(FileSystemEventHandler):
             "dest_path": dest_path
         }
         log_event(self.log_file, event_data)
+        if self.detector:
+            self.detector.process_event(event_data)
 
     def on_created(self, event):
         self._process_event(event, "created", src_path=event.src_path)
@@ -41,11 +46,11 @@ class RansomGuardHandler(FileSystemEventHandler):
     def on_moved(self, event):
         self._process_event(event, "moved", src_path=event.src_path, dest_path=event.dest_path)
 
-def start_monitoring(sandbox_path, log_file):
+def start_monitoring(sandbox_path, log_file, detector=None):
     # Setup logging for the monitor itself (internal errors)
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-    event_handler = RansomGuardHandler(sandbox_path, log_file)
+    event_handler = RansomGuardHandler(sandbox_path, log_file, detector)
     observer = Observer()
     observer.schedule(event_handler, sandbox_path, recursive=True)
 
@@ -68,4 +73,7 @@ if __name__ == "__main__":
     os.makedirs(DEFAULT_SANDBOX, exist_ok=True)
     os.makedirs(os.path.dirname(DEFAULT_LOG), exist_ok=True)
 
-    start_monitoring(DEFAULT_SANDBOX, DEFAULT_LOG)
+    # Initialize Detection Engine
+    detector = DetectionEngine()
+
+    start_monitoring(DEFAULT_SANDBOX, DEFAULT_LOG, detector=detector)
