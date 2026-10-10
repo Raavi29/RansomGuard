@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RansomGuard Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        body { padding: 20px; }
+        .severity-CONFIRMED { color: #d32f2f; font-weight: bold; }
+        .severity-SUSPICIOUS { color: #f57c00; font-weight: bold; }
+        .status-PASS { color: green; }
+        .status-FAIL { color: red; font-weight: bold; }
+        .status-MISSING { color: gray; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <nav>
+            <ul><li><strong>RansomGuard Monitoring</strong></li></ul>
+            <ul><li><a href="/" class="contrast">Incidents</a></li></ul>
+        </nav>
+
+        <h1>Recent Incidents</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Rule</th>
+                    <th>Incident ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incidents %}
+                <tr>
+                    <td>{{ inc.timestamp }}</td>
+                    <td class="severity-{{ inc.severity }}">{{ inc.severity }}</td>
+                    <td>{{ inc.rule_id }}</td>
+                    <td><code>{{ inc.incident_id }}</code></td>
+                    <td><a href="/incident/{{ inc.incident_id }}">Details</a></td>
+                </tr>
+                {% endfor %}
+                {% if not incidents %}
+                <tr><td colspan="5" style="text-align: center;">No incidents recorded.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

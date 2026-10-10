@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Detail - RansomGuard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        body { padding: 20px; }
+        .severity-CONFIRMED { color: #d32f2f; font-weight: bold; }
+        .severity-SUSPICIOUS { color: #f57c00; font-weight: bold; }
+    </style>
+</head>
+<body class="container">
+    <nav>
+        <ul><li><a href="/">← Back to Incidents</a></li></ul>
+    </nav>
+
+    <h1>Incident: {{ incident.incident_id }}</h1>
+    <div class="grid">
+        <div>
+            <p><strong>Timestamp:</strong> {{ incident.timestamp }}</p>
+            <p><strong>Severity:</strong> <span class="severity-{{ incident.severity }}">{{ incident.severity }}</span></p>
+            <p><strong>Triggered Rule:</strong> {{ incident.rule_id }} - {{ incident.details }}</p>
+            <p><strong>Measured Value:</strong> {{ incident.measured_value }} (Threshold: {{ incident.threshold_value }})</p>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <a href="/evidence/{{ incident.incident_id }}" role="button">Inspect Forensic Evidence</a>
+    </div>
+</body>
+</html>

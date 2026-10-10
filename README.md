@@ -34,6 +34,13 @@ python src/monitor.py
 - Incidents: `logs/incidents.jsonl`
 - Evidence: `data/evidence/`
 
+### Start the Dashboard
+To launch the local monitoring dashboard:
+```bash
+python src/dashboard.py
+```
+Once running, access the dashboard at: `http://127.0.0.1:5000`
+
 ### Run the Simulator
 To test the detector and forensic collection:
 ```bash
@@ -60,7 +67,7 @@ Run the full test suite using pytest:
 ```bash
 pytest tests/
 ```
-The suite includes tests for filesystem monitoring, behavioral rules, and forensic integrity.
+The suite includes tests for filesystem monitoring, behavioral rules, forensic integrity, and the monitoring dashboard.
 
 ## Limitations
 - **Process Identification**: The system identifies *what* is happening but not *which* process is responsible.

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensic Evidence - RansomGuard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        body { padding: 20px; }
+        .status-PASS { color: green; font-weight: bold; }
+        .status-FAIL { color: red; font-weight: bold; }
+        .status-MISSING { color: gray; }
+        pre { background: #f4f4f4; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body class="container">
+    <nav>
+        <ul><li><a href="/incident/{{ incident_id }}">← Back to Incident</a></li></ul>
+    </nav>
+
+    <h1>Evidence Package: {{ incident_id }}</h1>
+
+    <div class="grid">
+        <section>
+            <h2>Artifact Integrity</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Artifact Path</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for path, status in integrity.items() %}
+                    <tr>
+                        <td><code>{{ path }}</code></td>
+                        <td class="status-{{ status }}">{{ status }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not integrity %}
+                    <tr><td colspan="2">No artifacts found or verification failed.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Incident Summary</h2>
+            <pre>{{ summary | tojson(indent=2) }}</pre>
+        </section>
+    </div>
+
+    <section>
+        <h2>Event Timeline</h2>
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Event</th>
+                        <th>Path</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in timeline %}
+                    <tr>
+                        <td>{{ event.timestamp }}</td>
+                        <td>{{ event.event_type }}</td>
+                        <td><code>{{ event.src_path }}</code></td>
+                    </tr>
+                    {% endfor %}
+                    {% if not timeline %}
+                    <tr><td colspan="3">No relevant events found for this incident.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Forensic Report</h2>
+        <div class="card">
+            <div style="white-space: pre-wrap;">{{ report }}</div>
+        </div>
+    </section>
+</body>
+</html>
