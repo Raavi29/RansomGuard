@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+logs/*.jsonl
+data/sandbox/*
+data/baseline/*
+data/evidence/*
+!data/sandbox/.gitkeep
+!data/baseline/.gitkeep
+!data/evidence/.gitkeep
