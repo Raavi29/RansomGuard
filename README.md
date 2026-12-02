@@ -72,4 +72,4 @@ The suite includes tests for filesystem monitoring, behavioral rules, forensic i
 ## Limitations
 - **Process Identification**: The system identifies *what* is happening but not *which* process is responsible.
 - **Static Thresholds**: Rules use fixed thresholds which may need tuning for different environments.
--, **No Containment**: The system is purely passive and does not block activity.
+- **No Containment**: The system is purely passive and does not block activity.
