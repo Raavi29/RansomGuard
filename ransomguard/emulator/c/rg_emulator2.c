@@ -49,6 +49,9 @@
 
 static int gt_fd = -1;
 static long gt_seq = 0;
+static long long t_modify_start = 0;
+static void *held_map = NULL; /* coverage "mmap_hold": unmapped only after the observation window */
+static size_t held_len = 0;
 static const char *run_id = "norun";
 static const char *profile_name = "P1";
 
@@ -234,18 +237,32 @@ static int put(const char *path, const unsigned char *d, size_t n, const char *w
         close(fd);
         return 0;
     }
-    if (!strcmp(wp, "mmap")) {
+    if (!strcmp(wp, "mmap") || !strcmp(wp, "mmap_hold")) {
+        /* "mmap": the fd is closed BEFORE the writes, so a close-write
+         * notification fires while the file is still unchanged; the writes
+         * then happen only through the mapping (inotify(7): not reported). */
         int fd = open(path, O_RDWR | O_NOFOLLOW | (create ? O_CREAT | O_EXCL : 0), 0644);
         if (fd < 0) return -errno;
-        if (ftruncate(fd, n) != 0) return -errno;
+        struct stat st;
+        fstat(fd, &st);
+        if ((size_t)st.st_size != n && ftruncate(fd, n) != 0) return -errno;
         if (n) {
             unsigned char *m = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
             if (m == MAP_FAILED) return -errno;
+            close(fd); /* the mapping keeps the file open; the fd is not needed */
+            fd = -1;
+            usleep(300000);
+            t_modify_start = mono_ns();
             memcpy(m, d, n);
             msync(m, n, MS_SYNC);
-            munmap(m, n);
+            if (!strcmp(wp, "mmap_hold")) {
+                held_map = m;
+                held_len = n;
+            } else {
+                munmap(m, n);
+            }
         }
-        close(fd);
+        if (fd >= 0) close(fd);
         return 0;
     }
     if (!strcmp(wp, "odirect")) {
@@ -498,7 +515,7 @@ static void usage(void) {
     fprintf(stderr,
             "usage: rg_emulator2 --target DIR --profile P1..P11 --run ID --gt HOST:PORT [--seed N] [--allowed-root DIR]\n"
             "       rg_emulator2 --coverage KIND --file PATH --allowed-root DIR   (M1 write-path test)\n"
-            "KIND: write pwrite writev mmap odirect io_uring copy_file_range sendfile splice truncate fallocate\n");
+            "KIND: write pwrite writev mmap mmap_hold odirect io_uring copy_file_range sendfile splice truncate fallocate\n");
     exit(2);
 }
 
@@ -511,22 +528,29 @@ static int coverage(const char *kind, const char *file, const char *allowed) {
     *slash = 0;
     check_target(dir, allowed);
     check_inside(file);
-    if (!strcmp(kind, "truncate")) return truncate(file, 0) == 0 ? 0 : 1;
-    if (!strcmp(kind, "fallocate")) {
+    int r = 0;
+    t_modify_start = mono_ns();
+    if (!strcmp(kind, "truncate")) {
+        r = truncate(file, 0) == 0 ? 0 : -errno;
+    } else if (!strcmp(kind, "fallocate")) {
         int fd = open(file, O_WRONLY | O_NOFOLLOW);
-        int r = fallocate(fd, FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE, 0, BLK);
+        r = fallocate(fd, FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE, 0, BLK) == 0 ? 0 : -errno;
         close(fd);
-        if (r != 0) fprintf(stderr, "fallocate: %s\n", strerror(errno));
-        return r == 0 ? 0 : 1;
+    } else {
+        size_t n;
+        unsigned char *data = slurp(file, &n), nonce[16], *out = malloc(n + 1);
+        RAND_bytes(KEY, 32);
+        RAND_bytes(nonce, 16);
+        ctr(nonce, data, out, (int)n); /* length-preserving so every path can be used */
+        t_modify_start = mono_ns();
+        r = put(file, out, n, kind, 0);
     }
-    size_t n;
-    unsigned char *data = slurp(file, &n), nonce[16], *out = malloc(n + 1);
-    RAND_bytes(KEY, 32);
-    RAND_bytes(nonce, 16);
-    ctr(nonce, data, out, (int)n); /* length-preserving so every path can be used */
-    int r = put(file, out, n, kind, 0);
+    usleep(2500000); /* observation window: sensors get 2.5 s to report */
+    long long t_after = mono_ns();
+    if (held_map) munmap(held_map, held_len); /* "mmap_hold": released only after the window */
     if (r != 0) fprintf(stderr, "%s: %s\n", kind, strerror(-r));
-    printf("{\"pid\":%d,\"kind\":\"%s\",\"rc\":%d}\n", getpid(), kind, r);
+    printf("{\"pid\":%d,\"kind\":\"%s\",\"rc\":%d,\"t_modify_start\":%lld,\"t_after\":%lld}\n", getpid(), kind, r,
+           t_modify_start, t_after);
     return r == 0 ? 0 : 1;
 }
 
