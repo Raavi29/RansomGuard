@@ -13,3 +13,7 @@ data/evidence/*
 !data/sandbox/.gitkeep
 !data/baseline/.gitkeep
 !data/evidence/.gitkeep
+# v1 local runs
+lab-runs/
+results/raw/
+*.img
