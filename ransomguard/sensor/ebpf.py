@@ -33,7 +33,7 @@ from typing import Callable
 
 from ransomguard.common import cgroups
 from ransomguard.detect.entropy import high_entropy, normalised, sample_blocks
-from ransomguard.detect.magic import detect_type
+from ransomguard.detect.magic import detect_type, looks_encoded
 from ransomguard.sensor.events import Event, FamilyTracker, exe_identity
 
 SCRIPT_DIR = Path(__file__).resolve().parent / "bpf"
@@ -388,7 +388,8 @@ def probe_file(path: str, pid: int, t: int, family: int | None, src: str = "ebpf
     except OSError as exc:
         return Event("content", t, pid, family=family, path=path, src=src, extra={"error": exc.strerror or "read"})
     ents = [round(normalised(s), 4) for s in samples]
-    extra.update(size=size, ent=ents, high=high_entropy(samples), type=detect_type(head, Path(path).suffix))
+    extra.update(size=size, ent=ents, high=high_entropy(samples), type=detect_type(head, Path(path).suffix),
+                 encoded=looks_encoded(head))
     return Event("content", t, pid, family=family, path=path, src=src, quality="proc", extra=extra)
 
 
