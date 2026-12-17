@@ -37,7 +37,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ransomguard.detect.magic import looks_encoded  # noqa: F401 (re-exported)
-from ransomguard.sensor.events import Event
+from ransomguard.sensor.events import Event, exe_identity
 
 LOW_ENTROPY_TYPES = {"text", "pdf", "sqlite", "unknown"}
 # Containers that compression and backup tools write. A replacement in one of
@@ -115,6 +115,7 @@ class RuleDetector:
         self.lost_recent: deque = deque()
         self._lock = threading.Lock()
         self.clock = clock
+        self.live_identity = True
 
     # ------------------------------------------------------------- helpers
     def _state(self, ev: Event) -> FamilyState:
@@ -266,6 +267,8 @@ class RuleDetector:
         return self.decision(f, old, sc, now)
 
     def decision(self, f: FamilyState, old: str, sc: dict, now: int) -> dict:
+        if not f.exe and self.live_identity:
+            f.exe = exe_identity(f.family)  # forked without exec (e.g. a file-server child): ask /proc now
         return {
             "detector": self.name,
             "family": f.family,

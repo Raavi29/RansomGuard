@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import time
 from pathlib import Path
 
@@ -76,8 +77,12 @@ def execute(p: dict, snaps: SnapshotManager, quarantine_dir: str | os.PathLike) 
     done, failed, quarantined = [], [], []
     for path in p["quarantine"]:
         src = Path(path)
-        if not src.exists() and not src.is_symlink():
+        try:
+            st = os.lstat(src)
+        except OSError:
             continue
+        if not (stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode)):
+            continue  # never move a folder: it holds other people's files
         dest = qdir / (f"{len(quarantined):05d}-" + src.name.replace("/", "_"))
         try:
             shutil.move(str(src), dest)
@@ -90,7 +95,7 @@ def execute(p: dict, snaps: SnapshotManager, quarantine_dir: str | os.PathLike) 
         o = a["file"]
         for c in a["copies"]:
             cp = Path(c)
-            if cp.exists() and str(cp) != o:
+            if cp.is_file() and not cp.is_symlink() and str(cp) != o:
                 dest = qdir / (f"{len(quarantined):05d}-" + cp.name)
                 shutil.move(str(cp), dest)
                 quarantined.append({"from": field(c), "to": str(dest), "renamed_copy_of": field(o)})

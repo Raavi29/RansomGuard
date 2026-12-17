@@ -199,3 +199,21 @@ def test_hash_from_snapshot_never_follows_links(tmp_path):
     assert f["d/gone.txt"]["status"] == "absent_in_snapshot"
     assert "../etc/passwd" not in f and len(f) == 3
     json.dumps(out)
+
+
+def test_quarantine_never_moves_a_folder(tmp_path):
+    """A file server opens folders too; a 'touched' folder must never be quarantined."""
+    data = tmp_path / "data"
+    base = corpus.generate(data / "share", seed=6, n_files=12)
+    sm = SnapshotManager(data, tmp_path / "snaps")
+    sm.take("base-0")
+    folder = next(p for p in (data / "share").iterdir() if p.is_dir())
+    created = data / "share" / "dropper.bin"
+    created.write_bytes(b"x" * 100)
+    touched = {str(folder): time.monotonic_ns(), str(created): time.monotonic_ns()}
+    originals = {os.path.normpath(os.path.join(base["root"], r)) for r in base["files"]}
+    plan = restore.plan(touched, {}, originals, set(), sm)
+    res = restore.execute(plan, sm, tmp_path / "q")
+    assert folder.is_dir() and not created.exists()
+    assert len(res["quarantined"]) == 1
+    assert restore.verify(base, base["root"])["lost"] == []

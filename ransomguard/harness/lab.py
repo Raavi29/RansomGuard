@@ -56,7 +56,7 @@ class RunSpec:
     seed: int = 11
     n_files: int = 120
     canaries: bool = True
-    mode: str = "respond"  # respond | watch
+    mode: str = "respond"  # respond | watch | none (no agent: overhead baseline)
     emulator: str = "py"  # py | c
     delay: float | None = 0.02  # per-file pause override (None = profile default)
     max_files: int | None = None
@@ -169,6 +169,8 @@ def run_one(spec: RunSpec, out: str | os.PathLike, keep_data: bool = False) -> d
         }
         (rdir / "agent.json").write_text(json.dumps(cfg, indent=2))
         env = dict(os.environ, PYTHONPATH=str(REPO))
+        if spec.mode == "none":
+            return _run_without_agent(spec, out, store, run_id, target, work, area, gt, env, t_wall0)
         agent = subprocess.Popen([sys.executable, "-m", "ransomguard.respond.agent", "--config", str(rdir / "agent.json")],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(rdir / "agent.stderr", "wb"),
                                  env=env, text=True)
@@ -219,11 +221,33 @@ def run_one(spec: RunSpec, out: str | os.PathLike, keep_data: bool = False) -> d
         sink.stop()
         if cgroups.available():
             try:
-                cgroups.remove(cgroups.group("workloads", locals().get("cg_name", "none")), timeout=0.5)
+                rid = locals().get("run_id")
+                if rid:
+                    cgroups.remove(cgroups.group("workloads", rid), timeout=0.5)
             except OSError:
                 pass
         if not keep_data:
             area.cleanup()
+
+
+def _run_without_agent(spec, out, store, run_id, target, work, area, gt, env, t_wall0) -> dict:
+    """Overhead baseline: the same workload with no RansomGuard running."""
+    cmd = _workload_cmd(spec, run_id, target, work, area.data, gt.addr)
+    t0 = time.monotonic_ns()
+    wl = launch.spawn(cmd, cgroup_name=run_id, env=env)
+    try:
+        _o, err = wl.communicate(timeout=spec.timeout_s)
+    except subprocess.TimeoutExpired:
+        wl.kill()
+        _o, err = wl.communicate()
+    t1 = time.monotonic_ns()
+    res = {"run": run_id, "spec": asdict(spec), "label": "attack" if spec.is_attack else "benign", "mode": "none",
+           "workload_s": round((t1 - t0) / 1e9, 3), "usage": launch.workload_usage(run_id), "workload_rc": wl.returncode,
+           "workload_stderr": (err or "")[-600:], "wall_s": round(time.time() - t_wall0, 2),
+           "data_backend": "btrfs" if area.btrfs else "copy"}
+    (out / "results").mkdir(exist_ok=True)
+    (out / "results" / f"{spec.run_name}.json").write_text(json.dumps(res, indent=2, sort_keys=True, default=str))
+    return res
 
 
 def measure(store: HostStore, run_id: str, spec: RunSpec, wl_pid: int, t0: int, t1: int, base: dict,
