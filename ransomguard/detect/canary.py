@@ -46,7 +46,9 @@ def plant(root: str | os.PathLike, seed: int = 7, per_folder: int = 1, owner: tu
     out = []
     for d in folders:
         for _ in range(per_folder):
-            kind = rnd.choice(["docx", "pdf", "csv"])
+            # docx and pdf only: in the container pilot (Dec 2026) a benign script that
+            # appends to every .csv file touched a .csv canary (false alarm)
+            kind = rnd.choice(["docx", "pdf"])
             p = d / f"{rnd.choice(NAMES)}_{rnd.randrange(100, 999)}.{kind}"
             if p.exists():
                 continue

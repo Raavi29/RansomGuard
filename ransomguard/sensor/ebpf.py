@@ -44,6 +44,22 @@ URING_WRITE = {2, 5, 23, 55, 17, 30}
 TRUNC_MARK = ".."
 
 
+OPENAT2_MARK = 0x40000000
+WRITE_OPEN_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
+O_DIRECTORY = 0o200000
+
+
+def _fdinfo_flags(pid: int, fd: int) -> int | None:
+    try:
+        with open(f"/proc/{pid}/fdinfo/{fd}") as f:
+            for line in f:
+                if line.startswith("flags:"):
+                    return int(line.split()[1], 8)
+    except (OSError, ValueError):
+        return None
+    return None
+
+
 def _readlink(p: str) -> str | None:
     try:
         return os.readlink(p)
@@ -223,6 +239,10 @@ class EbpfSensor:
                 path, q = self._resolve(pid, dfd, name)
             if path:
                 self.fdtab[(pid, ret)] = path
+            if flags == OPENAT2_MARK:  # openat2 keeps its flags in a user struct: read them from fdinfo
+                flags = _fdinfo_flags(pid, ret)
+                if flags is None or not (flags & WRITE_OPEN_FLAGS) or flags & O_DIRECTORY:
+                    return  # a read-only or directory open (file servers open everything with openat2)
             if self._inside(path):
                 self._emit(Event("open_w", t, pid, tid, uid=uid, path=path, fd=ret, quality=q, extra={"flags": flags}))
         elif kind == "W":

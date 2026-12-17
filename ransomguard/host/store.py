@@ -88,6 +88,7 @@ class HostStore:
         self._watch_thread: threading.Thread | None = None
         self._watch_stop = threading.Event()
         self.on_alarm: Callable[[str, dict], None] | None = None
+        self.on_package: list[Callable[[str, str, dict], None]] = []
 
     # ------------------------------------------------------------------ runs
     def run_dir(self, run_id: str) -> Path:
@@ -274,6 +275,8 @@ class HostStore:
         self.custody(
             run_id, "host-sink", "package_received", {"pkg": pkg_id, "manifest_sha256": receipt["manifest_sha256"]}
         )
+        for cb in list(self.on_package):  # e.g. the network witness seals its side now
+            threading.Thread(target=cb, args=(run_id, pkg_id, seal), daemon=True).start()
         return {"ok": True, "receipt": receipt}
 
     def receive_supplement(self, run_id: str, pkg_id: str, files: dict[str, str]) -> dict:

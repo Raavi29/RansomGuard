@@ -71,8 +71,41 @@ def process_facts(pid: int) -> dict:
     except OSError:
         pass
     facts["fds"] = fds
+    socks = _sockets(pid, [f["target"]["show"] for f in fds])
+    if socks:
+        facts["sockets"] = socks  # e.g. the SMB client address of a file-server process
     facts["maps"] = field(_read(f"{base}/maps") or b"")
     return facts
+
+
+def _addr(hexaddr: str) -> str:
+    ip, port = hexaddr.split(":")
+    port = int(port, 16)
+    raw = bytes.fromhex(ip)
+    if len(raw) == 4:
+        return f"{'.'.join(str(b) for b in raw[::-1])}:{port}"
+    words = [raw[i : i + 4][::-1] for i in range(0, 16, 4)]
+    import ipaddress
+
+    return f"[{ipaddress.IPv6Address(b''.join(words))}]:{port}"
+
+
+def _sockets(pid: int, targets: list[str]) -> list[dict]:
+    """Resolve socket:[inode] file descriptors to TCP addresses (from the process's own net namespace)."""
+    inodes = {t[8:-1] for t in targets if t.startswith("socket:[")}
+    if not inodes:
+        return []
+    out = []
+    for proto in ("tcp", "tcp6"):
+        data = _read(f"/proc/{pid}/net/{proto}") or b""
+        for line in data.decode(errors="replace").splitlines()[1:]:
+            parts = line.split()
+            if len(parts) > 9 and parts[9] in inodes:
+                try:
+                    out.append({"proto": proto, "local": _addr(parts[1]), "remote": _addr(parts[2]), "inode": parts[9]})
+                except ValueError:
+                    pass
+    return out
 
 
 def memory_dump(pid: int, cap_bytes: int = 64 * 1024 * 1024) -> tuple[bytes, list[dict]]:

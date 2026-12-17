@@ -340,6 +340,49 @@ def verify_from_store(store_root: str | Path, run_id: str, pkg_id: str, use_syst
     )
 
 
+def verify_net_package(store_root: str | Path, run_id: str, net_pkg: str, use_system_tool: bool = True) -> dict:
+    """Network witness package: own chain and key, manifest, and the joint seal
+    that ties it to the agent's seal in the VM chain (host copy)."""
+    root = Path(store_root)
+    keydir = root / "keys"
+    net_run = f"{run_id}-net"
+    key0 = (keydir / "runs" / f"{net_run}.key").read_bytes()
+    nonce = (keydir / "runs" / f"{net_run}.nonce").read_text().strip()
+    pub = (keydir / "host_ed25519.pub").read_bytes()
+    rdir = root / "runs" / run_id
+
+    def jl(p: Path):
+        return [json.loads(x) for x in p.read_bytes().splitlines() if x.strip()] if p.exists() else []
+
+    pkg = rdir / "net" / "packages" / net_pkg
+    net_chain = jl(rdir / "net" / "chain.jsonl")
+    res = verify_package(pkg, key0, nonce, pub, host_chain=None, custody=None, use_system_tool=use_system_tool)
+    findings = [f for f in res["findings"] if f["check"] != "receipt"]  # the network package has no VM receipt
+    seal = json.loads((pkg / "seal.json").read_bytes()) if (pkg / "seal.json").exists() else None
+    findings += verify_chain(net_chain, key0, net_run, nonce)
+    by_seq = {e.get("seq"): e for e in net_chain}
+    if seal is not None and _h(by_seq.get(seal.get("seq"), {})) != _h(seal):
+        findings.append(_f("net_chain", "network seal is not in the network chain"))
+    custody = jl(rdir / "custody.jsonl")
+    findings += verify_custody(custody, pub)
+    joint = [c for c in custody if c.get("action") == "joint_seal" and c.get("details", {}).get("net_pkg") == net_pkg]
+    if not joint:
+        findings.append(_f("joint", "no joint-seal custody record for this network package"))
+    else:
+        d = joint[0]["details"]
+        if seal is not None and d.get("net_seal_hash") != _h(seal):
+            findings.append(_f("joint", "joint seal names a different network seal"))
+        vm = d.get("vm_seal")
+        if vm:
+            vm_chain = {e.get("seq"): e for e in jl(rdir / "chain.jsonl")}
+            if _h(vm_chain.get(vm.get("seq"), {})) != vm.get("hash"):
+                findings.append(_f("joint", "joint seal names a VM seal that is not in the VM chain"))
+            if (seal or {}).get("body", {}).get("vm_seal") != vm:
+                findings.append(_f("joint", "network seal and joint record name different VM seals"))
+    return {"verdict": "PASS" if not findings else "FAIL", "findings": findings, "checked": res["checked"],
+            "joint_with_vm": bool(joint and joint[0]["details"].get("vm_seal"))}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="RansomGuard independent verifier")
     ap.add_argument("--store", required=True)
