@@ -64,6 +64,7 @@ class Shipper:
         self.sent_batches = 0
         self.last_acked_seq = -1
         self._spool_n = 0
+        self._flush_lock = threading.Lock()
 
     # called by ChainWriter for every new entry
     def offer(self, entry: dict) -> None:
@@ -82,11 +83,12 @@ class Shipper:
 
     def flush(self) -> bool:
         """Send spooled batches first (oldest first), then pending entries."""
-        with self._lock:
-            batch, self._pending = self._pending, []
-        if batch:
-            self._spool_write(batch)
-        return self._drain_spool()
+        with self._flush_lock:
+            with self._lock:
+                batch, self._pending = self._pending, []
+            if batch:
+                self._spool_write(batch)
+            return self._drain_spool()
 
     def _spool_write(self, batch: list[dict]) -> None:
         self._spool_n += 1

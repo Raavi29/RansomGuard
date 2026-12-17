@@ -85,3 +85,16 @@ def format_broken(head: bytes, suffix: str, baseline_type: str | None = None) ->
     if expected is None or expected == "unknown":
         return False
     return detect_type(head, suffix) != expected
+
+
+B64_ALPHABET = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")
+
+
+def looks_encoded(head: bytes) -> bool:
+    """A long run of base64 characters with no spaces: an encoded blob (loophole E5)."""
+    if len(head) < 64:
+        return False
+    sample = head[:512].rstrip(b"\r\n")
+    if b" " in sample[:200]:
+        return False
+    return sum(c in B64_ALPHABET for c in sample) / len(sample) > 0.97
