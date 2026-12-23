@@ -234,11 +234,20 @@ class EbpfSensor:
             dfd, name = self.pending_open.pop(tid, (AT_FDCWD, ""))
             if ret < 0:
                 return
-            path, q = self._fd_path(pid, ret)
-            if path is None:
-                path, q = self._resolve(pid, dfd, name)
+            # The name the program passed is the truth for THIS open. /proc/<pid>/fd/<ret> is read
+            # later, in user space: by then the fd may be closed (mmap-then-close, P9) or already
+            # reused by the next open, and the table may still hold the previous file under the
+            # same fd number. Use /proc only when the name is missing or was cut by the kernel probe.
+            named, qn = self._resolve(pid, dfd, name) if name else (None, "unresolved")
+            if named is not None and qn != "kernel-truncated":
+                path, q = os.path.realpath(named), qn
+            else:
+                live = _readlink(f"/proc/{pid}/fd/{ret}")
+                path, q = (live, "proc") if live and live.startswith("/") else (named, qn)
             if path:
                 self.fdtab[(pid, ret)] = path
+            else:
+                self.fdtab.pop((pid, ret), None)
             if flags == OPENAT2_MARK:  # openat2 keeps its flags in a user struct: read them from fdinfo
                 flags = _fdinfo_flags(pid, ret)
                 if flags is None or not (flags & WRITE_OPEN_FLAGS) or flags & O_DIRECTORY:

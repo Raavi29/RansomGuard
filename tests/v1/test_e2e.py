@@ -51,3 +51,13 @@ def test_benign_doc_editor_no_alarm(tmp_path):
     assert not res["false_positive"] and not res["suspicious"]
     assert res["workload_rc"] == 0
     assert res["packages"] == []
+
+
+def test_p9_c_mmap_then_close_is_attributed_per_file(tmp_path):
+    """The C emulator closes the fd right after mmap and reuses the same fd number for every
+    file. The sensor once kept the first file's path for all of them (pilot, 23 Dec: missed).
+    Without canaries the rules must see damage spread over many distinct files."""
+    if not C_EMU.exists():
+        pytest.skip("C emulator not built (make -C ransomguard/emulator/c)")
+    res = run_one(RunSpec("P9", emulator="c", canaries=False, n_files=60), tmp_path)
+    _check_attack(res)
