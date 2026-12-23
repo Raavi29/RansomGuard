@@ -7,7 +7,7 @@
   "scripts": {
     "build": "vite build web",
     "start": "node server/index.js",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"

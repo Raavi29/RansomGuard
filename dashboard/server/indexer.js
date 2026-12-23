@@ -4,14 +4,10 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-function firstLine(p) {
-  if (!fs.existsSync(p)) return null;
-  const fd = fs.openSync(p, 'r');
-  const buf = Buffer.alloc(65536);
-  const n = fs.readSync(fd, buf, 0, buf.length, 0);
-  fs.closeSync(fd);
-  const line = buf.subarray(0, n).toString('utf8').split('\n')[0];
-  try { return JSON.parse(line); } catch { return null; }
+function readMeta(p) {
+  // meta.json is small, pretty-printed JSON written by the host store.
+  if (!fs.existsSync(p) || fs.statSync(p).size > 262144) return null;
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
 export function buildIndex(store, indexDir) {
@@ -32,7 +28,7 @@ export function buildIndex(store, indexDir) {
       const lines = fs.readFileSync(chainPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
       const decisions = lines.filter((e) => e.kind === 'decision');
       const rv = lines.filter((e) => e.kind === 'recovery_verified').pop();
-      const meta = firstLine(path.join(runsDir, run, 'meta.json')) || {};
+      const meta = readMeta(path.join(runsDir, run, 'meta.json')) || {};
       const pk = path.join(runsDir, run, 'packages');
       const npk = path.join(runsDir, run, 'net', 'packages');
       upsert.run(run, JSON.stringify(meta).slice(0, 4000), lines.length, decisions.length,

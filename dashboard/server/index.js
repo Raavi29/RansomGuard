@@ -51,14 +51,16 @@ export function makeApp({ store, indexDir, python = 'python3', repo = path.resol
     const chain = readJsonl(path.join(d, 'chain.jsonl'));
     const keep = new Set(['run_start', 'decision', 'shadow_decision', 'freeze', 'thaw', 'reprobe', 'snapshot', 'seal',
       'receipt', 'receipt_timeout', 'contain', 'supplement', 'restore', 'recovery_verified', 'run_end', 'responder_error']);
-    const timeline = chain.filter((e) => keep.has(e.kind)).map((e) => ({ seq: e.seq, kind: e.kind, t: e.t, body: e.body }));
+    const timeline = chain.filter((e) => keep.has(e.kind)).map((e) => ({ seq: e.seq, kind: e.kind, t: e.t, wall: e.wall, body: e.body }));
     const pkgs = fs.existsSync(path.join(d, 'packages')) ? fs.readdirSync(path.join(d, 'packages')) : [];
     const netChain = readJsonl(path.join(d, 'net', 'chain.jsonl'));
     const net = netChain.filter((e) => e.kind === 'net_decision' || e.kind === 'seal').map((e) => ({ seq: e.seq, kind: e.kind, body: e.body }));
     const custody = readJsonl(path.join(d, 'custody.jsonl')).map((c) => ({ time: c.time, actor: c.actor, action: c.action, details: c.details }));
     const alarms = readJsonl(path.join(d, 'alarms.jsonl'));
     const analysis = fs.existsSync(path.join(d, 'analysis')) ? fs.readdirSync(path.join(d, 'analysis')) : [];
-    res.json({ run: req.params.run, entries: chain.length, timeline, packages: pkgs, network: net, custody, alarms, analysis });
+    let meta = {};
+    try { meta = JSON.parse(fs.readFileSync(path.join(d, 'meta.json'), 'utf8')); } catch { /* no meta */ }
+    res.json({ run: req.params.run, meta, entries: chain.length, timeline, packages: pkgs, network: net, custody, alarms, analysis });
   });
 
   app.get('/api/runs/:run/chain', (req, res) => {
