@@ -1,4 +1,47 @@
-# RansomGuard - Behavioral Ransomware Detection & Forensics
+# RansomGuard
+
+Forensic evidence for ransomware incidents on Linux, built **at the moment of detection**:
+a program that starts wrecking files is frozen, what was seen is sealed into a hash-chained
+package that a separate host signs, and only then is the program killed and every file restored
+and checked. A second, independent witness on the network catches remote (SMB) encryption and
+seals its own evidence, linked to the host's.
+
+> Research prototype. All attacks are **synthetic** (a guarded emulator that encrypts only a
+> generated corpus). No real malware is used or included. Numbers in `results/` from the cloud
+> container are a smoke-scale pilot, not study results.
+
+## What is in v1 (`ransomguard/`)
+
+| Part | Folder | In one line |
+|---|---|---|
+| Sensor | `sensor/` | eBPF (bpftrace) tracepoints: write paths incl. mmap and io_uring, per process family |
+| Detection | `detect/` | rules on damage to existing files (primary), canaries, entropy-only and ML as shadows |
+| Response | `respond/` | freeze (cgroup v2) → re-check → Btrfs snapshot → collect → seal → receipt → kill → restore → verify |
+| Evidence | `chain/`, `host/` | forward-secure hash chain, host store, Ed25519 receipts, custody log, independent verifier, 13-case tamper suite |
+| Network witness | `network/` | own SMB2/3 parser, same rules per client IP, own sealed package, joint seal with the host |
+| AI (after the seal only) | `ai/` | verifier gate, code-built facts table, cited report + fact checker, advisory triage, read-only MCP server |
+| Baseline | `wazuh/` | Wazuh syscheck (realtime / whodata) configs and alert parser |
+| Experiments | `emulator/`, `benign/`, `harness/` | profiles P1-P12, N1-N3 (Python + C), benign workloads, plan runner, bootstrap metrics |
+| Viewer | `dashboard/` | read-only Express + React evidence viewer |
+| Lab | `lab/` | host/VM checks, VM build and reset, provisioning, Zeek, containment |
+
+Start with **[docs/learn/00-start-here.md](docs/learn/00-start-here.md)** (plain-language guides,
+one per part) and **[docs/STATUS.md](docs/STATUS.md)** (what works, what was measured, what is left).
+
+```bash
+pip install -r requirements-v1.txt
+sudo python -m pytest tests/v1 -q                                  # needs root: eBPF, cgroups, Btrfs
+sudo python -m ransomguard.harness.demo --store /tmp/rg-demo       # one sealed incident, no lab needed
+```
+
+---
+
+# v0 prototype (October 2026)
+
+The original prototype is kept unchanged in `src/` (it is the starting point of the
+walkthrough). Its description follows.
+
+## RansomGuard v0 - Behavioral Ransomware Detection & Forensics
 
 RansomGuard is a Linux-focused behavioral detection and forensic evidence project. It monitors filesystem activity, identifies suspicious patterns, and captures verifiable evidence for later analysis.
 
