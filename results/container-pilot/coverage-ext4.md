@@ -1,4 +1,4 @@
-Kernel 6.18.44-fc-v2641, filesystem ext2/ext3
+Kernel 6.18.44-fc-v5705, filesystem ext2/ext3
 
 | write path | file changed | ebpf | fanotify | inotify |
 |---|---|---|---|---|

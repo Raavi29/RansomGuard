@@ -1,5 +1,5 @@
 {
-  "kernel": "6.18.44-fc-v2641",
+  "kernel": "6.18.44-fc-v5705",
   "filesystem": "ext2/ext3",
   "rows": [
     {
@@ -137,8 +137,7 @@
       ],
       "fanotify": "seen+pid",
       "fanotify_types": [
-        "close_w",
-        "write"
+        "close_w"
       ],
       "inotify": "seen",
       "inotify_types": [
@@ -177,8 +176,7 @@
       ],
       "fanotify": "seen+pid",
       "fanotify_types": [
-        "close_w",
-        "write"
+        "close_w"
       ],
       "inotify": "seen",
       "inotify_types": [

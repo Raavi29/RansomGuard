@@ -1,4 +1,4 @@
-Kernel 6.18.44-fc-v2641, filesystem btrfs
+Kernel 6.18.44-fc-v5705, filesystem btrfs
 
 | write path | file changed | ebpf | fanotify | inotify |
 |---|---|---|---|---|
