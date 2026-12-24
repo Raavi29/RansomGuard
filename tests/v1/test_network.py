@@ -210,6 +210,46 @@ def test_host_sensor_sees_remote_deletes_and_renames(tmp_path, profile):
 
 
 @needs_lab
+@pytest.mark.parametrize("profile", ["N1", "N2", "N3"])
+def test_remote_encryption_can_be_undone(tmp_path, profile):
+    """The files left on the share decrypt to the originals, so the emulator encrypts and does not wipe."""
+    import base64
+    import hashlib
+    import os
+    import subprocess
+    import sys
+
+    from ransomguard.emulator import corpus
+    from ransomguard.emulator.decrypt import undo
+    from ransomguard.harness import launch
+    from ransomguard.harness.lab import DataArea
+    from ransomguard.host.groundtruth import GroundTruthServer, read_groundtruth
+
+    uid, gid = launch.ensure_user()
+    area = DataArea()
+    gt = GroundTruthServer(tmp_path).start()
+    share = area.data / "share"
+    base = corpus.generate(share, seed=5, n_files=12, owner=(uid, gid))
+    os.chown(area.data, uid, gid)
+    smb = samba.Samba(tmp_path / "samba", str(share), "rgvictim").start()
+    try:
+        subprocess.run([sys.executable, "-m", "ransomguard.network.remote_emulator", "--server", "127.0.0.1", "--share", "lab",
+                        "--port", str(smb.port), "--profile", profile, "--run", "undo", "--gt", gt.addr, "--seed", "5"],
+                       env={**os.environ, **smb.env(), "RG_EMULATOR_ALLOW_ROOT": "1"}, check=True)
+        recs = read_groundtruth(tmp_path, "undo")
+        key = next(base64.b64decode(r["key_b64"]) for r in recs if r["kind"] == "key")
+        done = [r for r in recs if r["kind"] == "done"]
+        assert len(done) == 12
+        for r in done:
+            plain = undo((share / r["new_path"]["show"]).read_bytes(), key, r)
+            assert hashlib.sha256(plain).hexdigest() == base["files"][r["path"]["show"]]["sha256"]
+    finally:
+        smb.stop()
+        gt.stop()
+        area.cleanup()
+
+
+@needs_lab
 def test_smb3_encryption_blinds_the_network_witness(tmp_path):
     from ransomguard.harness.netlab import NetRunSpec, run_remote
 
