@@ -1,6 +1,7 @@
 """Network witness: SMB2 parser (crafted packets), detector, guards, and the joint
 host + network runs with a real smbd (skipped where tools are missing)."""
 
+import json
 import io
 import os
 import shutil
@@ -191,6 +192,21 @@ def test_remote_attack_both_witnesses_and_joint_seal(tmp_path):
     assert all(p["verdict"] == "PASS" and p["names_smb_client"] for p in r["vm_packages"])
     assert r["recovery"]["lost_count"] == 0
     assert r["order_findings"] == []
+
+
+@needs_lab
+@pytest.mark.parametrize("profile", ["N2", "N3"])
+def test_host_sensor_sees_remote_deletes_and_renames(tmp_path, profile):
+    """smbd opens the folder, calls unlinkat/renameat relative to it and closes it at once,
+    so the folder's path must come from the traced open, not from a late look at /proc."""
+    from ransomguard.harness.netlab import NetRunSpec, run_remote
+
+    r = run_remote(NetRunSpec(profile, mode="watch", n_files=40), tmp_path)
+    assert r["host"]["detected"] and r["network"]["detected"]
+    chain = [json.loads(x) for x in (tmp_path / "host" / "runs" / r["run"] / "chain.jsonl").read_text().splitlines()]
+    kind = {"N2": "unlink", "N3": "rename"}[profile]
+    seen = {e["body"]["path"]["show"] for e in chain if e["kind"] == "event" and e["body"].get("type") == kind}
+    assert len(seen) == r["files_attacked_total"] == 40
 
 
 @needs_lab

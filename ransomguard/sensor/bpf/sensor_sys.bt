@@ -31,16 +31,18 @@ interval:s:1 {
 }
 
 /* --------------------------------------------------------------- opens */
-/* The path is printed at entry ("OA"), the result at exit ("OX"); Python pairs
+/* 0x243 = write, create and truncate flags. 0x210000 = O_PATH | O_DIRECTORY: these change nothing,
+ * but a file server opens a folder this way and then calls unlinkat/renameat relative to it, so
+ * Python must know which folder the descriptor means. The path is printed at entry ("OA"), the result at exit ("OX"); Python pairs
  * them by thread id. (Keeping the path in a map overflows the BPF stack.) */
 tracepoint:syscalls:sys_enter_openat
-/cgroup != $1 && (args->flags & 0x243)/
+/cgroup != $1 && (args->flags & 0x210243)/
 {
   @opf[tid] = args->flags | 0x40000000;  /* never zero, so the exit probe can test it */
   printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->dfd, str(args->filename));
 }
 tracepoint:syscalls:sys_enter_open
-/cgroup != $1 && (args->flags & 0x243)/
+/cgroup != $1 && (args->flags & 0x210243)/
 {
   @opf[tid] = args->flags | 0x40000000;
   printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -100, str(args->filename));
@@ -54,7 +56,8 @@ tracepoint:syscalls:sys_enter_creat /cgroup != $1/ {
 }
 
 tracepoint:syscalls:sys_enter_openat2 /cgroup != $1/ {
-  @opf[tid] = 0x40000000;  /* flags live in a user struct; Python reads fdinfo */
+  /* the flags are the first field of the user's struct open_how */
+  @opf[tid] = (*(uint64 *)uptr(args->how) & 0x3fffffff) | 0x40000000;
   printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->dfd, str(args->filename));
 }
 
@@ -64,6 +67,21 @@ tracepoint:syscalls:sys_exit_creat, tracepoint:syscalls:sys_exit_openat2
 {
   printf("OX\t%d\t%d\t%llu\t%d\t%d\t%d\n", pid, tid, nsecs, uid, args->ret, @opf[tid] & 0x3fffffff);
   delete(@opf[tid]);
+}
+
+/* ------------------------------------------------------ working folder */
+/* smbd changes folder for each request, so /proc/<pid>/cwd is stale by the time Python reads it. */
+tracepoint:syscalls:sys_enter_chdir /cgroup != $1/ {
+  printf("CD\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -1, str(args->filename));
+  @cd[tid] = 1;
+}
+tracepoint:syscalls:sys_enter_fchdir /cgroup != $1/ {
+  printf("CD\t%d\t%d\t%llu\t%d\t\n", pid, tid, nsecs, args->fd);
+  @cd[tid] = 1;
+}
+tracepoint:syscalls:sys_exit_chdir, tracepoint:syscalls:sys_exit_fchdir /@cd[tid]/ {
+  printf("CX\t%d\t%d\t%llu\t%d\n", pid, tid, nsecs, args->ret);
+  delete(@cd[tid]);
 }
 
 /* -------------------------------------------------------------- writes */

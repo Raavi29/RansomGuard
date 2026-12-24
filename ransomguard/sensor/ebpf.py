@@ -44,20 +44,8 @@ URING_WRITE = {2, 5, 23, 55, 17, 30}
 TRUNC_MARK = ".."
 
 
-OPENAT2_MARK = 0x40000000
 WRITE_OPEN_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
 O_DIRECTORY = 0o200000
-
-
-def _fdinfo_flags(pid: int, fd: int) -> int | None:
-    try:
-        with open(f"/proc/{pid}/fdinfo/{fd}") as f:
-            for line in f:
-                if line.startswith("flags:"):
-                    return int(line.split()[1], 8)
-    except (OSError, ValueError):
-        return None
-    return None
 
 
 def _readlink(p: str) -> str | None:
@@ -90,6 +78,8 @@ class EbpfSensor:
         self.fdtab: dict[tuple[int, int], str] = {}
         self.fdnamed: dict[tuple[int, int], str] = {}  # fds whose path came from the name passed to open
         self.pending_open: dict[int, tuple[int, str]] = {}  # tid -> (dfd, path)
+        self.cwdtab: dict[int, str] = {}  # pid -> working folder, from the chdir/fchdir calls seen
+        self.pending_cd: dict[int, tuple[int, str]] = {}
         self.pending_ren: dict[int, list] = {}
         self.pending_unl: dict[int, tuple] = {}
         self.maps: dict[int, list[tuple[int, int, str]]] = {}  # pid -> [(addr, len, path)]
@@ -150,7 +140,7 @@ class EbpfSensor:
         quality = "kernel-truncated" if len(name) >= 200 and name.endswith(TRUNC_MARK) else "kernel"
         if name.startswith("/"):
             return os.path.normpath(name), quality
-        base = _readlink(f"/proc/{pid}/cwd") if dfd == AT_FDCWD else (
+        base = (self.cwdtab.get(pid) or _readlink(f"/proc/{pid}/cwd")) if dfd == AT_FDCWD else (
             self.fdtab.get((pid, dfd)) or _readlink(f"/proc/{pid}/fd/{dfd}"))
         if base is None:
             return None, "unresolved"
@@ -260,12 +250,20 @@ class EbpfSensor:
                     self.fdnamed[(pid, ret)] = path
             else:
                 self.fdtab.pop((pid, ret), None)
-            if flags == OPENAT2_MARK:  # openat2 keeps its flags in a user struct: read them from fdinfo
-                flags = _fdinfo_flags(pid, ret)
-                if flags is None or not (flags & WRITE_OPEN_FLAGS) or flags & O_DIRECTORY:
-                    return  # a read-only or directory open (file servers open everything with openat2)
+            if not flags & WRITE_OPEN_FLAGS or flags & O_DIRECTORY:
+                return  # read-only, O_PATH or folder open: only the descriptor's path matters
             if self._inside(path):
                 self._emit(Event("open_w", t, pid, tid, uid=uid, path=path, fd=ret, quality=q, extra={"flags": flags}))
+        elif kind == "CD":
+            self.pending_cd[tid] = (int(f[3]), "\t".join(f[4:]))
+        elif kind == "CX":
+            fd, name = self.pending_cd.pop(tid, (-1, ""))
+            if int(f[3]) != 0:
+                return
+            path = self._resolve(pid, AT_FDCWD, name)[0] if fd < 0 else self.fdtab.get((pid, fd))
+            path = path or _readlink(f"/proc/{pid}/cwd")
+            if path:
+                self.cwdtab[pid] = os.path.realpath(path)
         elif kind == "W":
             fd, n = int(f[3]), int(f[4])
             path, q = self._fd_path(pid, fd)
