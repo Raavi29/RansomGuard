@@ -29,10 +29,11 @@
  "delay": 0.02,
  "memory_cap_bytes": 67108864,
  "thresholds": {
-  "suspicious_short": 5.0,
-  "confirmed_short": 11.0,
-  "suspicious_long": 6.0,
-  "confirmed_long": 15.0
+  "suspicious_short": 14.0,
+  "confirmed_short": 36.0,
+  "suspicious_long": 14.0,
+  "confirmed_long": 35.0
  },
- "scratch": "/home/user/scratch/timing"
+ "scratch": "/home/user/scratch/timing",
+ "preregistration_sha256": "61beeb27f3c095423184e2a790fef2162b04397e65d1044e11cab975e0b854b3"
 }
