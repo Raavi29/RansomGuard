@@ -155,6 +155,54 @@ def doc_editor(target: Path, work: Path, gt: GroundTruth) -> dict:
     return {"rc": 0, "edited": n}
 
 
+def xz_inplace(target: Path, work: Path, gt: GroundTruth) -> dict:
+    """Replace every document in one folder by its .xz copy (like gzip_r, other tool, other folder)."""
+    sub = target / "Work"
+    files = _files(sub)
+    for p in files:
+        gt.send("benign_edit", path=gt.path(p), how="replaced by .xz")
+    return {"rc": _run(["xz", *map(str, files)]) if files else 0}
+
+
+def sed_inplace(target: Path, work: Path, gt: GroundTruth) -> dict:
+    """Search and replace over all text files: sed writes a temp file and renames it over the original."""
+    files = _files(target, (".txt", ".md", ".csv"))
+    for p in files:
+        gt.send("benign_edit", path=gt.path(p), how="sed -i")
+    return {"rc": _run(["sed", "-i", "s/report/summary/g", *map(str, files)])}
+
+
+def bulk_rename(target: Path, work: Path, gt: GroundTruth) -> dict:
+    """Give many files a new extension without changing their content."""
+    n = 0
+    for p in _files(target, (".txt", ".md"))[:40]:
+        gt.send("benign_edit", path=gt.path(p), how="renamed to .bak")
+        p.rename(p.with_suffix(p.suffix + ".bak"))
+        n += 1
+        time.sleep(0.01)
+    return {"rc": 0, "renamed": n}
+
+
+def photo_reencode(target: Path, work: Path, gt: GroundTruth) -> dict:
+    """Shrink every picture in place (write a temp file, rename it over the original)."""
+    if not _have("ffmpeg"):
+        return {"skipped": "ffmpeg not installed"}
+    rc = 0
+    for p in _files(target, (".png",)):
+        gt.send("benign_edit", path=gt.path(p), how="re-encoded")
+        tmp = p.with_name(p.stem + ".tmp.png")
+        r = _run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(p), "-vf", "scale=iw/2:-1", str(tmp)])
+        rc |= r
+        if r == 0:
+            tmp.rename(p)
+    return {"rc": rc}
+
+
+def copy_folder(target: Path, work: Path, gt: GroundTruth) -> dict:
+    """Plain copy of the whole folder (backup without compression)."""
+    return {"rc": _run(["cp", "-a", str(target), str(work / "copy")])}
+
+
 def idle(target: Path, work: Path, gt: GroundTruth, seconds: float = 10.0) -> dict:
     time.sleep(seconds)
     return {"rc": 0}
@@ -171,6 +219,11 @@ WORKLOADS = {
     "media_encode": media_encode,
     "sqlite_bulk": sqlite_bulk,
     "doc_editor": doc_editor,
+    "xz_inplace": xz_inplace,
+    "sed_inplace": sed_inplace,
+    "bulk_rename": bulk_rename,
+    "photo_reencode": photo_reencode,
+    "copy_folder": copy_folder,
     "idle": idle,
 }
 

@@ -1,0 +1,301 @@
+{
+ "thresholds": {
+  "suspicious_short": 5.0,
+  "confirmed_short": 11.0,
+  "suspicious_long": 6.0,
+  "confirmed_long": 15.0
+ },
+ "highest_benign_training_score": {
+  "short": 2.75,
+  "long": 3.0
+ },
+ "runs": [
+  {
+   "workload": "P1",
+   "emulator": "c",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P1",
+   "emulator": "c",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P1",
+   "emulator": "py",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P1",
+   "emulator": "py",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P2",
+   "emulator": "c",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P2",
+   "emulator": "c",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P2",
+   "emulator": "py",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P2",
+   "emulator": "py",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P3",
+   "emulator": "c",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P3",
+   "emulator": "c",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P3",
+   "emulator": "py",
+   "seed": 501,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "P3",
+   "emulator": "py",
+   "seed": 502,
+   "label": "attack",
+   "rc": 0,
+   "detected": true,
+   "false_positive": null,
+   "short": 80.0,
+   "long": 81.5
+  },
+  {
+   "workload": "doc_editor",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "doc_editor",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "encrypted_backup",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "encrypted_backup",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "git",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "git",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "gpg_many",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "gpg_many",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "gzip_r",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 2.75,
+   "long": 3.0
+  },
+  {
+   "workload": "gzip_r",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "tar_gzip",
+   "emulator": "py",
+   "seed": 501,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  },
+  {
+   "workload": "tar_gzip",
+   "emulator": "py",
+   "seed": 502,
+   "label": "benign",
+   "rc": 0,
+   "detected": null,
+   "false_positive": false,
+   "short": 0.0,
+   "long": 0.0
+  }
+ ],
+ "train_attacks": [
+  "P1",
+  "P2",
+  "P3"
+ ],
+ "train_benign": [
+  "tar_gzip",
+  "gzip_r",
+  "gpg_many",
+  "encrypted_backup",
+  "git",
+  "doc_editor"
+ ],
+ "seeds": [
+  501,
+  502
+ ],
+ "floors": {
+  "suspicious_short": 3.0,
+  "confirmed_short": 8.0,
+  "suspicious_long": 6.0,
+  "confirmed_long": 15.0
+ }
+}

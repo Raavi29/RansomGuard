@@ -66,6 +66,7 @@ class RunSpec:
     ml_model: str = ""
     timeout_s: float = 180.0
     settle_s: float = 2.5
+    agent_module: str = "ransomguard.respond.agent"  # the timing study swaps in its own responder
 
     @property
     def is_attack(self) -> bool:
@@ -171,7 +172,7 @@ def run_one(spec: RunSpec, out: str | os.PathLike, keep_data: bool = False) -> d
         env = dict(os.environ, PYTHONPATH=str(REPO))
         if spec.mode == "none":
             return _run_without_agent(spec, out, store, run_id, target, work, area, gt, env, t_wall0)
-        agent = subprocess.Popen([sys.executable, "-m", "ransomguard.respond.agent", "--config", str(rdir / "agent.json")],
+        agent = subprocess.Popen([sys.executable, "-m", spec.agent_module, "--config", str(rdir / "agent.json")],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(rdir / "agent.stderr", "wb"),
                                  env=env, text=True)
         agent.stdin.write(creds.to_pipe().decode())
