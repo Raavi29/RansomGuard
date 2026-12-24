@@ -88,6 +88,7 @@ class EbpfSensor:
         self.ready = threading.Event()
         self._stop = threading.Event()
         self.fdtab: dict[tuple[int, int], str] = {}
+        self.fdnamed: dict[tuple[int, int], str] = {}  # fds whose path came from the name passed to open
         self.pending_open: dict[int, tuple[int, str]] = {}  # tid -> (dfd, path)
         self.pending_ren: dict[int, list] = {}
         self.pending_unl: dict[int, tuple] = {}
@@ -156,6 +157,14 @@ class EbpfSensor:
         return os.path.normpath(os.path.join(base, name)), quality
 
     def _fd_path(self, pid: int, fd: int) -> tuple[str | None, str]:
+        """Which file is behind this fd?
+
+        An open-for-writing we saw by name is the truth for that fd until it closes. /proc is read
+        later, in user space: a fast program (gpg's lock files) has by then closed the fd and got
+        the same number back for a file it only reads, and the write would land on the wrong file."""
+        named = self.fdnamed.get((pid, fd))
+        if named is not None and named == self.fdtab.get((pid, fd)):
+            return named, "table"
         p = _readlink(f"/proc/{pid}/fd/{fd}")
         if p and p.startswith("/"):
             if p.endswith(" (deleted)") and not os.path.exists(p):
@@ -244,8 +253,11 @@ class EbpfSensor:
             else:
                 live = _readlink(f"/proc/{pid}/fd/{ret}")
                 path, q = (live, "proc") if live and live.startswith("/") else (named, qn)
+            self.fdnamed.pop((pid, ret), None)
             if path:
                 self.fdtab[(pid, ret)] = path
+                if q == "kernel":
+                    self.fdnamed[(pid, ret)] = path
             else:
                 self.fdtab.pop((pid, ret), None)
             if flags == OPENAT2_MARK:  # openat2 keeps its flags in a user struct: read them from fdinfo
@@ -265,6 +277,7 @@ class EbpfSensor:
         elif kind == "C":
             fd, cnt, nbytes = int(f[3]), int(f[4]), int(f[5])
             path = self.fdtab.pop((pid, fd), None)
+            self.fdnamed.pop((pid, fd), None)
             if self._inside(path):
                 self._emit(Event("close_w", t, pid, tid, path=path, fd=fd, nbytes=nbytes, count=cnt, quality="table"))
                 self._schedule_probe(pid, path, t)
@@ -304,6 +317,8 @@ class EbpfSensor:
                 for (p, fd), v in list(self.fdtab.items()):
                     if v == old:
                         self.fdtab[(p, fd)] = new
+                        if (p, fd) in self.fdnamed:
+                            self.fdnamed[(p, fd)] = new
                 if self._inside(new):
                     self._schedule_probe(pid, new, t)
         elif kind == "U":
@@ -366,6 +381,7 @@ class EbpfSensor:
                 self.written.pop((p, path), None)
             for k in [k for k in self.fdtab if k[0] == pid]:
                 self.fdtab.pop(k, None)
+                self.fdnamed.pop(k, None)
             self._emit(Event("exit", t, pid, tid))
         elif kind == "PN":
             self._emit(Event("rename_self", t, pid, tid, path="\t".join(f[3:]), quality="kernel"))

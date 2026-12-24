@@ -1,0 +1,38 @@
+{
+ "name": "icdf2c-timing",
+ "what": "Short paper, collection timing: freeze first, collect live, kill first.",
+ "preregistration": "docs/icdf2c-preregistration.md",
+ "workloads": [
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P5h",
+  "P6",
+  "P7",
+  "P8",
+  "P9",
+  "P10",
+  "P11"
+ ],
+ "emulators": [
+  "py",
+  "c"
+ ],
+ "reps": 5,
+ "seed": 3000,
+ "n_files": 200,
+ "max_files": {
+  "P6": 25
+ },
+ "delay": 0.02,
+ "memory_cap_bytes": 67108864,
+ "thresholds": {
+  "suspicious_short": 5.0,
+  "confirmed_short": 11.0,
+  "suspicious_long": 6.0,
+  "confirmed_long": 15.0
+ },
+ "scratch": "/home/user/scratch/timing"
+}
