@@ -28,6 +28,11 @@ def _files(gt: list[dict], kinds=("about_to", "about_to_modify")) -> list[tuple[
     return [(r["t"], r["pid"], base64.b64decode(r["path"]["raw"][4:]).decode()) for r in gt if r.get("kind") in kinds]
 
 
+def done_times(gt: list[dict]) -> list[int]:
+    """When each file was finished, in order."""
+    return sorted(t for t, _p, _f in _files(gt, ("done",)))
+
+
 def key_of(gt: list[dict]) -> bytes:
     return base64.b64decode(next(r["key_b64"] for r in gt if r.get("kind") == "key"))
 
@@ -71,7 +76,7 @@ def _strip(rel: str, profile: str) -> str:
 
 def score_samples(run_dir: Path, gt: list[dict], profile: str) -> list[dict]:
     out = []
-    done = sorted(t for t, _p, _f in _files(gt, ("done",)))
+    done = done_times(gt)
     for d in sorted(run_dir.glob("study-samples/*")):
         if not (d / "sample.json").exists():
             continue

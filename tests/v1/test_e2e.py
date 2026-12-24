@@ -3,6 +3,7 @@ snapshots, agent as a separate process, emulator as the unprivileged victim
 user, host sink, separate verifier. Skipped where the kernel features are
 missing (run these inside the lab VM)."""
 
+import json
 import os
 import shutil
 from pathlib import Path
@@ -61,3 +62,14 @@ def test_p9_c_mmap_then_close_is_attributed_per_file(tmp_path):
         pytest.skip("C emulator not built (make -C ransomguard/emulator/c)")
     res = run_one(RunSpec("P9", emulator="c", canaries=False, n_files=60), tmp_path)
     _check_attack(res)
+
+
+def test_deep_check_proof_is_never_followed_by_a_thaw(tmp_path):
+    """High CONFIRMED bar: the whole-file check proves the damage, so the family must not be released."""
+    res = run_one(RunSpec("P1", n_files=60, canaries=False, seed=41,
+                          thresholds={"suspicious_short": 14.0, "confirmed_short": 36.0,
+                                      "suspicious_long": 14.0, "confirmed_long": 35.0}), tmp_path)
+    chain = [json.loads(x) for x in (tmp_path / "host" / "runs" / res["run"] / "chain.jsonl").read_bytes().splitlines()]
+    kinds = [e["kind"] for e in chain]
+    assert "thaw" not in kinds and kinds.count("freeze") == 1
+    assert res["detected"] and res["recovered_all"] and res["evidence_verified"]

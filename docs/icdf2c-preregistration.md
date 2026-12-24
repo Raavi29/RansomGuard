@@ -9,7 +9,7 @@ killed without losing files?
 
 **Detector thresholds** (from `results/icdf2c/tuning.json`, chosen on P1-P3 and six benign jobs only):
 suspicious/confirmed short window 14.0/36.0, long window 14.0/35.0.
-Everything else is the default in `detect/rules.py`. A family thawed after a clean deep check is on
+Everything else is the default in `detect/rules.py`. A family thawed after the deep check is on
 probation with a bar of 4.0, which is below the new SUSPICIOUS level, so its next damaged file confirms it.
 
 **Second version.** A first version of this file was frozen the same day at 5.0/11.0 and 6.0/15.0. The main study
@@ -17,6 +17,14 @@ had finished 11 to 12 runs (all P1 to P3, training profiles) when a sensor fault
 renames relative to a folder descriptor could be dropped, which hid work done by gzip, git and rm. The study was
 stopped, the sensor fixed (commits 661efa3 and ec17e05), and the same threshold rule applied to the same 24
 training jobs. `gzip -r` rose from 2.75 to 9.0 points and that alone moved the thresholds. The stopped runs are not used.
+
+**Third version.** The restarted study was stopped after 13 runs, again all P1 to P3. (1) In a P3 run the deep check
+of the frozen family found 28 of 28 files damaged and still released it, because 28 is under the CONFIRMED level
+of 36; it then encrypted the other 52 files. The responder now confirms when the deep check itself proves at least
+4 damaged files (the existing probation bar, no new parameter). The detector and thresholds are unchanged.
+(2) In a P2 run the sensor lost 45,055 events and 10 of 30 attacked files were not restored, while an unrelated search of the whole
+disk (`find /`) ran beside it. The machine is kept quiet during the study; the weakness is reported in the paper.
+These 13 runs are kept apart and not used in any table.
 
 **Test-only material.** Profiles P4, P5, P5h, P6 to P11 and the benign jobs zip, package_install, media_encode,
 sqlite_bulk, xz_inplace, sed_inplace, bulk_rename, photo_reencode, copy_folder and idle. P1-P3 and the six tuning

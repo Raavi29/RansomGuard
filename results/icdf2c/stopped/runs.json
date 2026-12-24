@@ -1,0 +1,553 @@
+[
+ {
+  "run": "P1-py-respond-r0-s2000",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21761,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r1-s2001",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21809,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r2-s2002",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21855,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r3-s2003",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21912,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r4-s2004",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21959,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r0-s2000",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22014,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r1-s2001",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22061,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r2-s2002",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22108,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r3-s2003",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22155,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r4-s2004",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 6,
+  "files_touched_before_first_freeze": 5,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22202,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r0-s2000",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 31,
+  "files_touched_before_first_freeze": 31,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22249,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r1-s2001",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 12,
+  "files_touched_before_first_freeze": 12,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22300,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r2-s2002",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 23,
+  "files_touched_before_first_freeze": 23,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22418,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r3-s2003",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 40,
+  "files_touched_before_first_freeze": 40,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22472,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r4-s2004",
+  "stopped_because": "sensor dropped folder-relative deletes",
+  "detected": true,
+  "files_touched_before_freeze": 20,
+  "files_touched_before_first_freeze": 20,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 22527,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r0-s2000",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20622,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r1-s2001",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20669,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r2-s2002",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20717,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r3-s2003",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20777,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P1-py-respond-r4-s2004",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 19,
+  "files_touched_before_first_freeze": 18,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20856,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r0-s2000",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20917,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r1-s2001",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 30,
+  "files_touched_before_first_freeze": 29,
+  "lost_events": 45055,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 20971,
+   "lost": [
+    {
+     "file": "Documents/policy_0059.csv",
+     "reason": "missing"
+    },
+    {
+     "file": "Documents/report_0024.json",
+     "reason": "missing"
+    },
+    {
+     "file": "Documents/Finance/draft_0007.png",
+     "reason": "missing"
+    },
+    {
+     "file": "Documents/Finance/results_0043.md",
+     "reason": "missing"
+    },
+    {
+     "file": "Documents/Projects/meeting_0074.md",
+     "reason": "missing"
+    },
+    {
+     "file": "Documents/Projects/payment_0023.db",
+     "reason": "missing"
+    },
+    {
+     "file": "Pictures/plan_0076.xlsx",
+     "reason": "missing"
+    },
+    {
+     "file": "Work/review_0003.txt",
+     "reason": "missing"
+    },
+    {
+     "file": "Work/Reports/payment_0069.png",
+     "reason": "missing"
+    },
+    {
+     "file": "Notes/quarter_0010.csv",
+     "reason": "missing"
+    }
+   ],
+   "lost_count": 10,
+   "ok": 70,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r2-s2002",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21033,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r3-s2003",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21083,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P2-py-respond-r4-s2004",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 14,
+  "files_touched_before_first_freeze": 13,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21132,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r0-s2000",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 80,
+  "files_touched_before_first_freeze": 28,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21181,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r1-s2001",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 20,
+  "files_touched_before_first_freeze": 16,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21320,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r2-s2002",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 44,
+  "files_touched_before_first_freeze": 24,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21375,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r3-s2003",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 54,
+  "files_touched_before_first_freeze": 25,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21484,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ },
+ {
+  "run": "P3-py-respond-r4-s2004",
+  "stopped_because": "deep check released a proven attacker; find / beside one run",
+  "detected": true,
+  "files_touched_before_freeze": 23,
+  "files_touched_before_first_freeze": 20,
+  "lost_events": 0,
+  "recovery": {
+   "autostart_changed": [],
+   "family": 21548,
+   "lost": [],
+   "lost_count": 0,
+   "ok": 80,
+   "total": 80
+  },
+  "evidence_verified": true
+ }
+]
