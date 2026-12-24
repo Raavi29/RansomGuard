@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import threading
@@ -42,6 +43,7 @@ URING_OPS = {2: "writev", 5: "write_fixed", 23: "write", 17: "fallocate", 30: "s
              36: "unlinkat", 18: "openat", 28: "openat2", 55: "ftruncate"}
 URING_WRITE = {2, 5, 23, 55, 17, 30}
 TRUNC_MARK = ".."
+PROC_FD = re.compile(r"^/proc/([^/]+)/fd/(\d+)$")
 
 
 WRITE_OPEN_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
@@ -138,6 +140,12 @@ class EbpfSensor:
 
     def _resolve(self, pid: int, dfd: int, name: str) -> tuple[str | None, str]:
         quality = "kernel-truncated" if len(name) >= 200 and name.endswith(TRUNC_MARK) else "kernel"
+        m = PROC_FD.match(name)
+        if m and m.group(1) in ("self", "thread-self", str(pid)):
+            # smbd reopens an O_PATH descriptor through /proc/self/fd/N; "self" is the traced
+            # program, so realpath() here would follow the agent's own descriptor instead
+            path = self.fdtab.get((pid, int(m.group(2)))) or _readlink(f"/proc/{pid}/fd/{m.group(2)}")
+            return path, quality if path else "unresolved"
         if name.startswith("/"):
             return os.path.normpath(name), quality
         base = (self.cwdtab.get(pid) or _readlink(f"/proc/{pid}/cwd")) if dfd == AT_FDCWD else (
