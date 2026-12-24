@@ -124,7 +124,7 @@ def run(server: str, share: str, port: int, profile: str, run_id: str, gt_addr: 
             with smbclient.open_file(p, mode="r+b", port=port) as f:
                 f.seek(0)
                 f.write(new)
-                f.truncate()
+                f.truncate(len(new))  # smbclient's truncate() without a size empties the file
         gt.send("done", path=gt.path(rel(p)), new_path=gt.path(rel(target)), orig_size=len(data), new_size=len(new),
                 remote=True, **escrow)
         if delay:
