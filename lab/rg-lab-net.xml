@@ -1,0 +1,14 @@
+<!-- Private lab network: no <forward> element, so libvirt gives it NO route
+     to the internet or your home network. Victim and attacker VMs talk only to
+     each other and to the host bridge (where the network witness listens). -->
+<network>
+  <name>rg-lab</name>
+  <bridge name="virbr-rg" stp="on" delay="0"/>
+  <ip address="10.77.0.1" netmask="255.255.255.0">
+    <dhcp>
+      <range start="10.77.0.10" end="10.77.0.50"/>
+      <host name="rg-victim" ip="10.77.0.10"/>
+      <host name="rg-attacker" ip="10.77.0.20"/>
+    </dhcp>
+  </ip>
+</network>

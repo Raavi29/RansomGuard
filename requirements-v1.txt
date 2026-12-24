@@ -1,0 +1,8 @@
+# RansomGuard v1 (the ransomguard/ package). The v0 prototype in src/ keeps requirements.txt.
+# Versions tested in the cloud container on 2026-12-23 are in the comments.
+cryptography>=42        # 50.0.1  Ed25519 host key, receipts, custody signatures
+numpy>=1.26             # 2.5.3
+scikit-learn>=1.4       # 1.10.0  ML shadow detector (random forest + isolation forest)
+smbprotocol>=1.13       # 1.17.0  remote-encryption emulator and benign SMB workloads
+pytest>=8               # 9.1.1
+mcp>=1.2                # 2.3.0   optional: read-only evidence MCP server for the AI layer

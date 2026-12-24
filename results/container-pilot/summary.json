@@ -1,0 +1,571 @@
+{
+  "runs": 101,
+  "invalid_runs_left_out": [],
+  "respond": {
+    "attack_runs": 47,
+    "benign_runs": 22,
+    "attacks_caught": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "false_alarm_rate": [
+      0.09090909090909091,
+      0.0,
+      0.22727272727272727
+    ],
+    "benign_paused_runs": 0,
+    "detection_latency_s_median": [
+      0.5631,
+      0.5416,
+      0.5661
+    ],
+    "first_freeze_latency_s_median": [
+      0.0555,
+      0.0525,
+      0.0663
+    ],
+    "files_before_final_freeze_median": [
+      4,
+      4,
+      4
+    ],
+    "evidence_verified": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "order_ok": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "full_recovery": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "freeze_to_seal_s_median": [
+      0.0456,
+      0.0439,
+      0.0478
+    ],
+    "seal_to_receipt_s_median": [
+      0.0091,
+      0.0082,
+      0.01
+    ],
+    "freeze_to_contain_s_median": [
+      0.0722,
+      0.0709,
+      0.0747
+    ],
+    "lost_events_runs": 1
+  },
+  "per_profile": {
+    "P1/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5599
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P1/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0228,
+        0.5702,
+        0.564
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P10/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.612
+      ],
+      "files_before_freeze": [
+        6
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P10/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0233,
+        0.6175,
+        0.09
+      ],
+      "files_before_freeze": [
+        2,
+        6,
+        5
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P11/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.562
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P11/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        -0.0194,
+        0.6602,
+        0.5937
+      ],
+      "files_before_freeze": [
+        8,
+        8,
+        5
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P2/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5753
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P2/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.024,
+        0.5643,
+        0.5647
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P3/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.0376
+      ],
+      "files_before_freeze": [
+        15
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P3/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0218,
+        0.5633,
+        0.0049
+      ],
+      "files_before_freeze": [
+        21,
+        8,
+        8
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P4/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5381
+      ],
+      "files_before_freeze": [
+        3
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P4/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0228,
+        0.5513,
+        0.5416
+      ],
+      "files_before_freeze": [
+        2,
+        3,
+        3
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P5/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5619
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P5/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0233,
+        0.5665,
+        0.5651
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P5h/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.6268
+      ],
+      "files_before_freeze": [
+        7
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P5h/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0225,
+        0.6139,
+        0.0892
+      ],
+      "files_before_freeze": [
+        2,
+        6,
+        5
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P6/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        9.0061
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P6/py": {
+      "runs": 2,
+      "caught": 2,
+      "latency_s": [
+        3.0029,
+        9.0081
+      ],
+      "files_before_freeze": [
+        2,
+        4
+      ],
+      "recovered": 2,
+      "verified": 2
+    },
+    "P7/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5782
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P7/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.1275,
+        0.9263,
+        0.8288
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P8/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        0.5624
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P8/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0224,
+        0.5661,
+        0.5636
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    },
+    "P9/c": {
+      "runs": 1,
+      "caught": 1,
+      "latency_s": [
+        1.761
+      ],
+      "files_before_freeze": [
+        4
+      ],
+      "recovered": 1,
+      "verified": 1
+    },
+    "P9/py": {
+      "runs": 3,
+      "caught": 3,
+      "latency_s": [
+        0.0226,
+        0.5631,
+        0.5622
+      ],
+      "files_before_freeze": [
+        2,
+        4,
+        4
+      ],
+      "recovered": 3,
+      "verified": 3
+    }
+  },
+  "per_benign": {
+    "doc_editor": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "encrypted_backup": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "git": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "gpg_many": {
+      "runs": 2,
+      "false_alarms": 2,
+      "paused": 0,
+      "entropy_only_fired": 2
+    },
+    "gzip_r": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "idle": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "media_encode": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "package_install": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "sqlite_bulk": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "tar_gzip": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    },
+    "zip": {
+      "runs": 2,
+      "false_alarms": 0,
+      "paused": 0,
+      "entropy_only_fired": 0
+    }
+  },
+  "detector_comparison_watch": {
+    "attack_runs": 12,
+    "benign_runs": 22,
+    "rules-v1": {
+      "attacks_caught": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "latency_s_median": [
+        0.15745,
+        0.15515,
+        0.21585
+      ],
+      "false_alarm_rate": [
+        0.09090909090909091,
+        0.0,
+        0.22727272727272727
+      ]
+    },
+    "entropy-only": {
+      "attacks_caught": [
+        0.9166666666666666,
+        0.75,
+        1.0
+      ],
+      "latency_s_median": [
+        0.2004,
+        0.199,
+        0.21
+      ],
+      "false_alarm_rate": [
+        0.09090909090909091,
+        0.0,
+        0.22727272727272727
+      ]
+    },
+    "ml-rf-v1": {
+      "attacks_caught": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "latency_s_median": [
+        null,
+        null,
+        null
+      ],
+      "false_alarm_rate": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "overhead": {
+    "doc_editor": {
+      "without_s": 0.688,
+      "with_s": 0.669,
+      "slowdown_pct": -2.7
+    },
+    "encrypted_backup": {
+      "without_s": 3.179,
+      "with_s": 2.756,
+      "slowdown_pct": -13.3
+    },
+    "git": {
+      "without_s": 0.261,
+      "with_s": 0.258,
+      "slowdown_pct": -1.3
+    },
+    "gzip_r": {
+      "without_s": 0.077,
+      "with_s": 0.087,
+      "slowdown_pct": 12.3
+    },
+    "media_encode": {
+      "without_s": 0.454,
+      "with_s": 0.403,
+      "slowdown_pct": -11.0
+    },
+    "package_install": {
+      "without_s": 2.797,
+      "with_s": 2.569,
+      "slowdown_pct": -8.2
+    },
+    "sqlite_bulk": {
+      "without_s": 0.247,
+      "with_s": 0.242,
+      "slowdown_pct": -1.8
+    },
+    "tar_gzip": {
+      "without_s": 0.123,
+      "with_s": 0.121,
+      "slowdown_pct": -1.6
+    },
+    "zip": {
+      "without_s": 0.105,
+      "with_s": 0.096,
+      "slowdown_pct": -8.6
+    }
+  }
+}

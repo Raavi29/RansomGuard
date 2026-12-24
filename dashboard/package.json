@@ -1,0 +1,21 @@
+{
+  "name": "ransomguard-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only RansomGuard dashboard: Express API over the host evidence store + React UI. Demo piece, not a research claim.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build web",
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.0.7"
+  }
+}

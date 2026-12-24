@@ -1,0 +1,212 @@
+/*
+ * RansomGuard eBPF sensor, system-call mode (milestone M1).
+ *
+ * Plain words: these tiny programs run inside the Linux kernel. Every time any
+ * program opens a file for writing, writes, renames, deletes, truncates, maps
+ * a file for writing, uses io_uring, starts, forks or exits, the kernel tells
+ * us, with the process number and a monotonic timestamp. Unlike inotify (v0),
+ * we always know WHICH process did it.
+ *
+ * Positional parameter $1 = cgroup id of RansomGuard's own tools. Their
+ * events are not printed (to avoid feedback loops) but are COUNTED and the
+ * totals are printed every second (loophole C3).
+ *
+ * Output is one tab-separated record per printf; the Python side parses it.
+ * Paths are always the LAST field, so a tab inside a file name cannot shift
+ * other fields. bpftrace's JSON mode escapes newlines and quotes.
+ *
+ * Limits of this mode (measured by the coverage suite, see docs):
+ *  - writes through a shared mmap are seen as the mapping + msync/munmap,
+ *    not as page writes (the file is re-checked afterwards);
+ *  - io_uring requests are seen as "opcode on fd", not as write syscalls;
+ *  - strings are capped at 200 bytes by bpftrace 0.20; longer paths are
+ *    resolved from /proc when the file is still open.
+ * The file-layer script (sensor_vfs.bt) removes most of these on lab kernels.
+ */
+
+BEGIN { printf("READY\t%llu\n", nsecs); }
+
+interval:s:1 {
+  printf("HB\t%llu\t%llu\n", nsecs, @own_events);
+}
+
+/* --------------------------------------------------------------- opens */
+/* The path is printed at entry ("OA"), the result at exit ("OX"); Python pairs
+ * them by thread id. (Keeping the path in a map overflows the BPF stack.) */
+tracepoint:syscalls:sys_enter_openat
+/cgroup != $1 && (args->flags & 0x243)/
+{
+  @opf[tid] = args->flags | 0x40000000;  /* never zero, so the exit probe can test it */
+  printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->dfd, str(args->filename));
+}
+tracepoint:syscalls:sys_enter_open
+/cgroup != $1 && (args->flags & 0x243)/
+{
+  @opf[tid] = args->flags | 0x40000000;
+  printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -100, str(args->filename));
+}
+tracepoint:syscalls:sys_enter_openat, tracepoint:syscalls:sys_enter_open
+/cgroup == $1/ { @own_events++; }
+
+tracepoint:syscalls:sys_enter_creat /cgroup != $1/ {
+  @opf[tid] = 0x241 | 0x40000000;
+  printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -100, str(args->pathname));
+}
+
+tracepoint:syscalls:sys_enter_openat2 /cgroup != $1/ {
+  @opf[tid] = 0x40000000;  /* flags live in a user struct; Python reads fdinfo */
+  printf("OA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->dfd, str(args->filename));
+}
+
+tracepoint:syscalls:sys_exit_openat, tracepoint:syscalls:sys_exit_open,
+tracepoint:syscalls:sys_exit_creat, tracepoint:syscalls:sys_exit_openat2
+/@opf[tid]/
+{
+  printf("OX\t%d\t%d\t%llu\t%d\t%d\t%d\n", pid, tid, nsecs, uid, args->ret, @opf[tid] & 0x3fffffff);
+  delete(@opf[tid]);
+}
+
+/* -------------------------------------------------------------- writes */
+tracepoint:syscalls:sys_enter_write, tracepoint:syscalls:sys_enter_pwrite64 /cgroup != $1/ {
+  if (@wc[pid, args->fd] == 0) {
+    printf("W\t%d\t%d\t%llu\t%d\t%llu\n", pid, tid, nsecs, args->fd, args->count);
+  }
+  @wc[pid, args->fd] += 1;
+  @wb[pid, args->fd] += args->count;
+}
+
+tracepoint:syscalls:sys_enter_writev, tracepoint:syscalls:sys_enter_pwritev,
+tracepoint:syscalls:sys_enter_pwritev2 /cgroup != $1/ {
+  if (@wc[pid, args->fd] == 0) {
+    printf("W\t%d\t%d\t%llu\t%d\t%d\n", pid, tid, nsecs, args->fd, -1);
+  }
+  @wc[pid, args->fd] += 1;
+}
+
+tracepoint:syscalls:sys_enter_write, tracepoint:syscalls:sys_enter_pwrite64,
+tracepoint:syscalls:sys_enter_writev /cgroup == $1/ { @own_events++; }
+
+tracepoint:syscalls:sys_enter_close /@wc[pid, args->fd]/ {
+  printf("C\t%d\t%d\t%llu\t%d\t%llu\t%llu\n", pid, tid, nsecs, args->fd, @wc[pid, args->fd], @wb[pid, args->fd]);
+  delete(@wc[pid, args->fd]);
+  delete(@wb[pid, args->fd]);
+}
+
+/* dup2/dup3 silently close newfd: treat it like a close (evasion fix) */
+tracepoint:syscalls:sys_enter_dup2, tracepoint:syscalls:sys_enter_dup3 /@wc[pid, args->newfd]/ {
+  printf("C\t%d\t%d\t%llu\t%d\t%llu\t%llu\n", pid, tid, nsecs, args->newfd, @wc[pid, args->newfd], @wb[pid, args->newfd]);
+  delete(@wc[pid, args->newfd]);
+  delete(@wb[pid, args->newfd]);
+}
+
+tracepoint:syscalls:sys_enter_ftruncate /cgroup != $1/ {
+  printf("TF\t%d\t%d\t%llu\t%d\t%lld\n", pid, tid, nsecs, args->fd, args->length);
+}
+tracepoint:syscalls:sys_enter_truncate /cgroup != $1/ {
+  printf("T\t%d\t%d\t%llu\t%lld\t%s\n", pid, tid, nsecs, args->length, str(args->path));
+}
+tracepoint:syscalls:sys_enter_fallocate /cgroup != $1/ {
+  printf("FA\t%d\t%d\t%llu\t%d\t%d\t%lld\n", pid, tid, nsecs, args->fd, args->mode, args->len);
+}
+tracepoint:syscalls:sys_enter_copy_file_range /cgroup != $1/ {
+  printf("CF\t%d\t%d\t%llu\t%d\t%d\t%llu\n", pid, tid, nsecs, args->fd_out, args->fd_in, args->len);
+}
+tracepoint:syscalls:sys_enter_splice /cgroup != $1/ {
+  printf("SP\t%d\t%d\t%llu\t%d\t%d\t%llu\n", pid, tid, nsecs, args->fd_out, args->fd_in, args->len);
+}
+tracepoint:syscalls:sys_enter_sendfile64 /cgroup != $1/ {
+  printf("SF\t%d\t%d\t%llu\t%d\t%d\t%llu\n", pid, tid, nsecs, args->out_fd, args->in_fd, args->count);
+}
+
+/* ---------------------------------------------------------- rename/unlink */
+tracepoint:syscalls:sys_enter_rename /cgroup != $1/ {
+  printf("RA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -100, str(args->oldname));
+  printf("RB\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, -100, str(args->newname));
+  @ren[tid] = 1;
+}
+tracepoint:syscalls:sys_enter_renameat /cgroup != $1/ {
+  printf("RA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->olddfd, str(args->oldname));
+  printf("RB\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->newdfd, str(args->newname));
+  @ren[tid] = 1;
+}
+tracepoint:syscalls:sys_enter_renameat2 /cgroup != $1/ {
+  printf("RA\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->olddfd, str(args->oldname));
+  printf("RB\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, args->newdfd, str(args->newname));
+  @ren[tid] = 1;
+}
+tracepoint:syscalls:sys_exit_rename, tracepoint:syscalls:sys_exit_renameat,
+tracepoint:syscalls:sys_exit_renameat2 /@ren[tid]/ {
+  printf("RX\t%d\t%d\t%llu\t%d\n", pid, tid, nsecs, args->ret);
+  delete(@ren[tid]);
+}
+
+tracepoint:syscalls:sys_enter_unlink /cgroup != $1/ {
+  printf("U\t%d\t%d\t%llu\t%d\t%d\t%s\n", pid, tid, nsecs, -100, 0, str(args->pathname));
+  @unl[tid] = 1;
+}
+tracepoint:syscalls:sys_enter_unlinkat /cgroup != $1/ {
+  printf("U\t%d\t%d\t%llu\t%d\t%d\t%s\n", pid, tid, nsecs, args->dfd, args->flag, str(args->pathname));
+  @unl[tid] = 1;
+}
+tracepoint:syscalls:sys_exit_unlink, tracepoint:syscalls:sys_exit_unlinkat /@unl[tid]/ {
+  printf("UX\t%d\t%d\t%llu\t%d\n", pid, tid, nsecs, args->ret);
+  delete(@unl[tid]);
+}
+
+/* ------------------------------------------------------------------ mmap */
+tracepoint:syscalls:sys_enter_mmap
+/cgroup != $1 && args->fd >= 0 && (args->prot & 2) && (args->flags & 1)/
+{
+  @mmfd[tid] = args->fd + 1;
+  @mmlen[tid] = args->len;
+}
+tracepoint:syscalls:sys_exit_mmap /@mmfd[tid]/ {
+  printf("M\t%d\t%d\t%llu\t%d\t%llu\t%llu\n", pid, tid, nsecs, @mmfd[tid] - 1, @mmlen[tid], args->ret);
+  delete(@mmfd[tid]);
+  delete(@mmlen[tid]);
+}
+tracepoint:syscalls:sys_enter_msync /cgroup != $1/ {
+  printf("MS\t%d\t%d\t%llu\t%llu\t%llu\n", pid, tid, nsecs, args->start, args->len);
+}
+tracepoint:syscalls:sys_enter_munmap /cgroup != $1/ {
+  printf("MU\t%d\t%d\t%llu\t%llu\t%llu\n", pid, tid, nsecs, args->addr, args->len);
+}
+
+/* -------------------------------------------------------------- io_uring */
+tracepoint:io_uring:io_uring_submit_req /cgroup != $1/ {
+  printf("IU\t%d\t%d\t%llu\t%d\t%llu\n", pid, tid, nsecs, args->opcode, args->req);
+}
+tracepoint:io_uring:io_uring_file_get /cgroup != $1/ {
+  printf("IF\t%d\t%d\t%llu\t%d\t%llu\n", pid, tid, nsecs, args->fd, args->req);
+}
+
+/* ------------------------------------------------------------- processes */
+rawtracepoint:sched_process_fork {
+  $c = (struct task_struct *)arg1;
+  if ($c->pid == $c->tgid) {
+    printf("F\t%d\t%d\t%llu\t%d\t%d\n", pid, tid, nsecs, $c->tgid, uid);
+  }
+}
+tracepoint:sched:sched_process_exec {
+  printf("X\t%d\t%d\t%llu\t%d\t%s\n", pid, tid, nsecs, uid, str(args->filename));
+}
+tracepoint:sched:sched_process_exit /pid == tid/ {
+  printf("E\t%d\t%d\t%llu\n", pid, tid, nsecs);
+}
+tracepoint:syscalls:sys_enter_prctl /args->option == 15/ {
+  printf("PN\t%d\t%d\t%llu\t%s\n", pid, tid, nsecs, str(args->arg2));
+}
+
+/* ------------------------------------------------ clock and signal (T2, T4, R2) */
+tracepoint:syscalls:sys_enter_clock_settime, tracepoint:syscalls:sys_enter_settimeofday {
+  printf("CLK\t%d\t%d\t%llu\n", pid, tid, nsecs);
+}
+tracepoint:syscalls:sys_enter_kill
+/args->sig == 9 || args->sig == 15 || args->sig == 18 || args->sig == 19/
+{
+  printf("K\t%d\t%d\t%llu\t%d\t%d\n", pid, tid, nsecs, args->pid, args->sig);
+}
+
+END {
+  clear(@opf); clear(@wc); clear(@wb); clear(@ren); clear(@unl); clear(@mmfd); clear(@mmlen);
+}

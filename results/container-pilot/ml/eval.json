@@ -1,0 +1,81 @@
+{
+  "what": "ML shadow detector, trained and tested on DIFFERENT profiles (no run or profile on both sides)",
+  "samples": 89,
+  "train": {
+    "n": 25,
+    "profiles": [
+      "P1",
+      "P2",
+      "P3",
+      "git",
+      "gzip_r",
+      "sqlite_bulk",
+      "tar_gzip",
+      "zip"
+    ],
+    "labels": {
+      "1": 15,
+      "0": 10
+    }
+  },
+  "test": {
+    "n": 64,
+    "profiles": [
+      "P10",
+      "P11",
+      "P4",
+      "P5",
+      "P5h",
+      "P6",
+      "P7",
+      "P8",
+      "P9",
+      "doc_editor",
+      "encrypted_backup",
+      "gpg_many",
+      "idle",
+      "media_encode",
+      "package_install"
+    ],
+    "labels": {
+      "1": 44,
+      "0": 20
+    }
+  },
+  "seed": 93,
+  "model_sha256": "04a8db5fa2d549278a543c5bec0ce8206ca8e4ea6a9766bd2e05216b6daa0f2a",
+  "features": [
+    "damaged_short",
+    "replaced_short",
+    "rename_ext_short",
+    "damaged_long",
+    "replaced_long",
+    "rename_ext_long",
+    "damaged_total",
+    "replaced_total",
+    "dirs",
+    "exts",
+    "files_touched",
+    "lost_events_short",
+    "canary"
+  ],
+  "results": {
+    "random_forest": {
+      "tp": 44,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "isolation_forest": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 44,
+      "tn": 18,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "n": 64
+  }
+}

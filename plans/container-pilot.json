@@ -1,0 +1,135 @@
+{
+  "name": "container-pilot",
+  "what": "Smoke-scale pilot inside the cloud container (Firecracker kernel, syscall tracepoints only). Checks that every part runs end to end. NOT the study: thresholds are untuned placeholders and the container is not the lab VM.",
+  "preregistration": null,
+  "defaults": {
+    "n_files": 80,
+    "snapshot_interval_s": 5.0,
+    "delay": 0.02,
+    "timeout_s": 240
+  },
+  "groups": [
+    {
+      "name": "respond-py",
+      "mode": "respond",
+      "emulator": "py",
+      "canaries": true,
+      "reps": 2,
+      "workloads": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P5h",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ]
+    },
+    {
+      "name": "respond-c",
+      "mode": "respond",
+      "emulator": "c",
+      "canaries": true,
+      "reps": 1,
+      "workloads": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P5h",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ]
+    },
+    {
+      "name": "respond-py-nocanary",
+      "mode": "respond",
+      "emulator": "py",
+      "canaries": false,
+      "reps": 1,
+      "seed": 31,
+      "workloads": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P5h",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ]
+    },
+    {
+      "name": "respond-benign",
+      "mode": "respond",
+      "canaries": true,
+      "reps": 2,
+      "workloads": [
+        "tar_gzip",
+        "gzip_r",
+        "zip",
+        "gpg_many",
+        "encrypted_backup",
+        "git",
+        "package_install",
+        "media_encode",
+        "sqlite_bulk",
+        "doc_editor",
+        "idle"
+      ]
+    },
+    {
+      "name": "watch-py",
+      "mode": "watch",
+      "emulator": "py",
+      "canaries": false,
+      "reps": 1,
+      "seed": 41,
+      "workloads": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P5h",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ],
+      "n_files": 40
+    },
+    {
+      "name": "baseline-no-agent",
+      "mode": "none",
+      "reps": 2,
+      "workloads": [
+        "tar_gzip",
+        "gzip_r",
+        "zip",
+        "gpg_many",
+        "encrypted_backup",
+        "git",
+        "package_install",
+        "media_encode",
+        "sqlite_bulk",
+        "doc_editor"
+      ]
+    }
+  ]
+}
