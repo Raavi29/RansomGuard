@@ -41,11 +41,14 @@ def one(workload: str, emulator: str, arm: str, rep: int, plan: dict, scratch: P
     res = run_one(spec, scratch)
     run, gt = res["run"], read_groundtruth(scratch / "host", res["run"])
     out = {"run": run, "workload": workload, "emulator": emulator, "arm": arm, "rep": rep,
-           "detected": res["detected"], "attacked_files": res["files_attacked_total"],
+           "detected": res["detected"], "attacked_files": res["files_attacked_total"], "encrypted_total": len(es.done_times(gt)),
            "attack_s": round((max(r["t"] for r in gt) - min(r["t"] for r in gt)) / 1e9, 3)}
     if arm == "freeze":
         chain = [json.loads(x) for x in (scratch / "host" / "runs" / run / "chain.jsonl").read_bytes().splitlines()]
         fz = [e["body"] for e in chain if e["kind"] == "freeze"]
+        t_alert = min((e["body"]["t"] for e in chain if e["kind"] == "decision"), default=None)
+        done = es.done_times(gt)
+        out["encrypted_after_alert"] = sum(1 for t in done if t_alert is not None and t > t_alert)
         out.update(timing=res["response_timing"], verified=res["evidence_verified"], recovered=res["recovered_all"])
         pk = [p["pkg"] for p in res["packages"]]
         if pk and fz:

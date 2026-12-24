@@ -25,7 +25,7 @@ the evidence is sealed *before* anything destroys it:
 
 Graduated mode (R4): on SUSPICIOUS the family is frozen, the responder waits
 a moment for late content checks, and scores it again. If it reaches
-CONFIRMED it continues with step 2; otherwise it thaws the family, records
+CONFIRMED, or the deep check proves enough files damaged, it continues with step 2; otherwise it thaws the family, records
 the pause, and puts the family on probation (a lower bar next time).
 
 In "watch" mode the responder only writes the alert into the chain.
@@ -166,6 +166,12 @@ class Responder:
                 time.sleep(0.02)
             rp = self._reprobe(fam) if self.det.state_of(fam) != "CONFIRMED" else {"skipped": "already confirmed"}
             self.chain.append("reprobe", {"family": fam, **rp})
+            # Files whose whole content was compared with the snapshot and found damaged are proof, not a
+            # hint: the lower bar that applies after a thaw applies here too, before anything is released.
+            if self.det.state_of(fam) != "CONFIRMED" and rp.get("damaged_seen", 0) >= self.det.th.probation_confirm:
+                d = self.det.force(fam, "CONFIRMED")
+                d["reason"] = f"deep re-check while frozen: {rp['damaged_seen']} of {rp['checked']} files damaged"
+                self.on_decision(d)
             st = self.det.state_of(fam)
             sc = self.det.scorecard(fam)
             if st != "CONFIRMED":
