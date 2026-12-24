@@ -1,0 +1,22 @@
+{
+  "ransomguard_version": "1.0.0.dev0",
+  "git_commit": "09ec89d81fd82865b2a334d450bfa09d2a9a9a60",
+  "git_dirty": false,
+  "plan": "plans/container-pilot.json",
+  "plan_sha256": "152e8e78f2d28d2fa0974b9b7f4dc2db8e0b28a65048b0848dd2af260cc64cc0",
+  "preregistration": null,
+  "preregistration_sha256": null,
+  "kernel": "6.18.44-fc-v5705",
+  "machine": "x86_64",
+  "cpus": 4,
+  "mem_total_kb": 16473148,
+  "python": "3.13.18",
+  "bpftrace": "bpftrace v0.20.2",
+  "btrfs_progs": "btrfs-progs v6.6.3",
+  "cgroup2_options": [
+    "rw",
+    "relatime",
+    "favordynmods"
+  ],
+  "started_utc": "2026-12-24T00:02:23Z"
+}

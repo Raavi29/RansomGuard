@@ -1,0 +1,21 @@
+<!--
+  RansomGuard tuned Wazuh rules (setting B). Frequency rules on top of the FIM rules
+  550 (file modified), 553 (file deleted), 554 (file added).
+  ASSUMPTION to verify in the lab: these three ids and the if_matched_sid + frequency/timeframe
+  syntax on the installed Wazuh version. Thresholds are placeholders, tuned only on the
+  training profiles and benign jobs, then frozen in the pre-registration.
+-->
+<group name="ransomguard,syscheck,">
+  <rule id="100600" level="10" frequency="8" timeframe="10">
+    <if_matched_sid>550</if_matched_sid>
+    <description>RansomGuard baseline: many files modified in /data within 10 s</description>
+  </rule>
+  <rule id="100601" level="10" frequency="8" timeframe="10">
+    <if_matched_sid>553</if_matched_sid>
+    <description>RansomGuard baseline: many files deleted in /data within 10 s</description>
+  </rule>
+  <rule id="100602" level="12" frequency="8" timeframe="10">
+    <if_matched_sid>554</if_matched_sid>
+    <description>RansomGuard baseline: many files added in /data within 10 s</description>
+  </rule>
+</group>

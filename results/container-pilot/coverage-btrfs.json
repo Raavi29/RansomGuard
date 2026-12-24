@@ -1,0 +1,264 @@
+{
+  "kernel": "6.18.44-fc-v5705",
+  "filesystem": "btrfs",
+  "rows": [
+    {
+      "path": "write",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "close_w",
+        "content",
+        "write"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "pwrite",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "close_w",
+        "content",
+        "write"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "writev",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "close_w",
+        "content",
+        "write"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "mmap",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "content",
+        "msync",
+        "munmap_w"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w"
+      ]
+    },
+    {
+      "path": "mmap_hold",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "content",
+        "msync"
+      ],
+      "fanotify": "MISSED",
+      "fanotify_types": [],
+      "inotify": "MISSED",
+      "inotify_types": []
+    },
+    {
+      "path": "odirect",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "close_w",
+        "content",
+        "truncate",
+        "write"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "io_uring",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "content",
+        "uring_write"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "copy_file_range",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "copy_range"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "sendfile",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "sendfile"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "splice",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "splice"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w",
+        "write"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    },
+    {
+      "path": "truncate",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "content",
+        "truncate"
+      ],
+      "fanotify": "MISSED",
+      "fanotify_types": [],
+      "inotify": "seen",
+      "inotify_types": [
+        "write"
+      ]
+    },
+    {
+      "path": "fallocate",
+      "rc": 0,
+      "file_changed": true,
+      "stderr": "",
+      "ebpf": "seen+pid",
+      "ebpf_types": [
+        "content",
+        "fallocate"
+      ],
+      "fanotify": "seen+pid",
+      "fanotify_types": [
+        "close_w"
+      ],
+      "inotify": "seen",
+      "inotify_types": [
+        "close_w",
+        "write"
+      ]
+    }
+  ],
+  "summary": {
+    "ebpf": {
+      "seen": 12,
+      "attributed": 12,
+      "tested": 12
+    },
+    "fanotify": {
+      "seen": 10,
+      "attributed": 10,
+      "tested": 12
+    },
+    "inotify": {
+      "seen": 11,
+      "attributed": 0,
+      "tested": 12
+    }
+  }
+}

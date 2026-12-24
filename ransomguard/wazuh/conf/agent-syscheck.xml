@@ -1,0 +1,21 @@
+<!--
+  RansomGuard comparison baseline: Wazuh file integrity monitoring on /data.
+  Paste inside <ossec_config> of the victim VM agent (/var/ossec/etc/ossec.conf).
+  Two settings are compared (plan: "as documented" vs "tuned"):
+    A  as documented: realtime="yes" (inotify), default rules
+    B  tuned: whodata="yes" (audit provider: user, process name, PID, PPID) + local_rules.xml
+  Checked on the Wazuh docs on 27 Nov and 17 Dec 2026; verify on the installed version in the lab
+  (4.14 line current, 5.0 in RC at the time; 5.x renames alert fields to the Wazuh Common Schema).
+-->
+<syscheck>
+  <disabled>no</disabled>
+  <frequency>43200</frequency>
+  <!-- setting A -->
+  <directories check_all="yes" realtime="yes" report_changes="no">/data</directories>
+  <!-- setting B: comment out A and use this line instead
+  <directories check_all="yes" whodata="yes" report_changes="no">/data</directories>
+  <whodata>
+    <provider>audit</provider>
+  </whodata>
+  -->
+</syscheck>
