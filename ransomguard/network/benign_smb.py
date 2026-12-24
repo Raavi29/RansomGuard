@@ -62,7 +62,9 @@ def main(argv=None) -> int:
             with smbclient.open_file(tmp, mode="wb", port=a.port) as f:
                 f.write(data + b"\nsynced\n")
             gt.send("benign_edit", path=p, how="replaced by a new version")
-            smbclient.replace(tmp, p, port=a.port)
+            # Samba answers a replacing rename from this client with ACCESS_DENIED, so delete, then rename
+            smbclient.remove(p, port=a.port)
+            smbclient.rename(tmp, p, port=a.port)
     gt.send("end", rc=0)
     gt.close()
     return 0
