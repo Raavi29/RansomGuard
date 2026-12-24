@@ -6,10 +6,13 @@ RansomGuard's order is freeze, collect, seal, kill. The paper has to show what
 that order buys. This module runs the same sensor, the same detector and the
 same collector, but acts the way other tools do:
 
-* ``live``  on a CONFIRMED alarm, collect while the suspect keeps running, and
+* ``live``  on the first alarm, collect while the suspect keeps running, and
             collect again at fixed delays. Nothing is frozen or killed.
-* ``kill``  on a CONFIRMED alarm, kill the family first, then collect from the
+* ``kill``  on the first alarm, kill the family first, then collect from the
             same process ids.
+
+"First alarm" is SUSPICIOUS or CONFIRMED, the same moment at which RansomGuard
+freezes, so the three arms differ only in what they do next.
 
 The arm is chosen with the environment variable ``RG_ARM``. The samples stay
 on the VM side (``study-samples/``); the harness scores them against the
@@ -43,7 +46,7 @@ class LateResponder(Responder):
         self.done.set()
 
     def submit(self, decision: dict) -> None:
-        if decision.get("state") != "CONFIRMED" or self._started:
+        if decision.get("state") not in ("SUSPICIOUS", "CONFIRMED") or self._started:
             return
         self._started = True
         self.done.clear()

@@ -8,8 +8,15 @@ moment of detection, and can the evidence be collected, sealed and receipted bef
 killed without losing files?
 
 **Detector thresholds** (from `results/icdf2c/tuning.json`, chosen on P1-P3 and six benign jobs only):
-suspicious/confirmed short window 5.0/11.0, long window 6.0/15.0.
-Everything else is the default in `detect/rules.py`.
+suspicious/confirmed short window 14.0/36.0, long window 14.0/35.0.
+Everything else is the default in `detect/rules.py`. A family thawed after a clean deep check is on
+probation with a bar of 4.0, which is below the new SUSPICIOUS level, so its next damaged file confirms it.
+
+**Second version.** A first version of this file was frozen the same day at 5.0/11.0 and 6.0/15.0. The main study
+had finished 11 to 12 runs (all P1 to P3, training profiles) when a sensor fault was found: deletes and
+renames relative to a folder descriptor could be dropped, which hid work done by gzip, git and rm. The study was
+stopped, the sensor fixed (commits 661efa3 and ec17e05), and the same threshold rule applied to the same 24
+training jobs. `gzip -r` rose from 2.75 to 9.0 points and that alone moved the thresholds. The stopped runs are not used.
 
 **Test-only material.** Profiles P4, P5, P5h, P6 to P11 and the benign jobs zip, package_install, media_encode,
 sqlite_bulk, xz_inplace, sed_inplace, bulk_rename, photo_reencode, copy_folder and idle. P1-P3 and the six tuning
@@ -22,8 +29,8 @@ Measures: attacks caught, benign runs with a CONFIRMED alarm, files encrypted be
 freeze to seal, seal to receipt, freeze to kill, verifier verdict, response order, files recovered.
 
 **Timing study** (`plans/icdf2c-timing.json`): the same profiles and emulators x 5 seeds x 3 arms.
-freeze: RansomGuard's order. live: collect on the alarm while the process runs, and again after 0.25 to 12 s.
-kill: kill on the alarm, then collect. Items scored against the emulator's ground truth: command line,
+freeze: RansomGuard's order. live: collect on the first alarm while the process runs, and again after 0.25 to 12 s.
+kill: kill on the first alarm, then collect. All arms react to the same first alarm (SUSPICIOUS). Items scored against the emulator's ground truth: command line,
 program hash, open files and memory map, process memory, raw file key in that memory. Three runs side by
 side, so this study makes no claim about speed.
 

@@ -2,17 +2,17 @@
  "name": "icdf2c-main",
  "what": "Short paper, main study: response order, timings, recovery and false alarms on one machine. Thresholds frozen in docs/icdf2c-preregistration.md.",
  "preregistration": "docs/icdf2c-preregistration.md",
- "preregistration_sha256": "ae80a130c4bd76fa05495dd0b1798c004f6b07df99348b7737c8e39622e93503",
+ "preregistration_sha256": "61beeb27f3c095423184e2a790fef2162b04397e65d1044e11cab975e0b854b3",
  "defaults": {
   "n_files": 80,
   "snapshot_interval_s": 5.0,
   "delay": 0.02,
   "timeout_s": 240,
   "thresholds": {
-   "suspicious_short": 5.0,
-   "confirmed_short": 11.0,
-   "suspicious_long": 6.0,
-   "confirmed_long": 15.0
+   "suspicious_short": 14.0,
+   "confirmed_short": 36.0,
+   "suspicious_long": 14.0,
+   "confirmed_long": 35.0
   },
   "settle_s": 1.5
  },

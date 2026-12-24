@@ -1,13 +1,13 @@
 {
  "thresholds": {
-  "suspicious_short": 5.0,
-  "confirmed_short": 11.0,
-  "suspicious_long": 6.0,
-  "confirmed_long": 15.0
+  "suspicious_short": 14.0,
+  "confirmed_short": 36.0,
+  "suspicious_long": 14.0,
+  "confirmed_long": 35.0
  },
  "highest_benign_training_score": {
-  "short": 2.75,
-  "long": 3.0
+  "short": 9.0,
+  "long": 9.25
  },
  "runs": [
   {
@@ -237,9 +237,9 @@
    "label": "benign",
    "rc": 0,
    "detected": null,
-   "false_positive": false,
-   "short": 2.75,
-   "long": 3.0
+   "false_positive": true,
+   "short": 9.0,
+   "long": 9.25
   },
   {
    "workload": "gzip_r",
@@ -249,8 +249,8 @@
    "rc": 0,
    "detected": null,
    "false_positive": false,
-   "short": 0.0,
-   "long": 0.0
+   "short": 7.75,
+   "long": 8.0
   },
   {
    "workload": "tar_gzip",
