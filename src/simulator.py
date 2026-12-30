@@ -48,10 +48,12 @@ class SafeSimulator:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="RansomGuard Safe Simulator")
-    parser.add_argument("--pattern", choices=["normal", "suspicious", "confirmed"], required=True,
+    parser.add_argument("--pattern", choices=["normal", "suspicious", "confirmed"],
                         help="Activity pattern to simulate")
     parser.add_argument("--setup", action="store_true", help="Create dummy files first")
     args = parser.parse_args()
+    if not (args.pattern or args.setup):
+        parser.error("give --setup, --pattern or both")
 
     sim = SafeSimulator()
     if args.setup:

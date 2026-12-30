@@ -142,10 +142,10 @@ class EvidenceCollector:
                     inc_ts = datetime.fromisoformat(incident_ts)
                     # Window: 60s before incident
                     if 0 <= (inc_ts - ts).total_seconds() <= 60:
-                        if 'src_path' in event:
-                            affected.add(event['src_path'])
-                        if 'dest_path' in event:
-                            affected.add(event['dest_path'])
+                        # dest_path is null in the log for everything except renames
+                        for key in ('src_path', 'dest_path'):
+                            if event.get(key):
+                                affected.add(event[key])
         except FileNotFoundError:
             pass
         return affected
@@ -159,7 +159,7 @@ class EvidenceCollector:
                     ts = datetime.fromisoformat(event['timestamp'])
                     inc_ts = datetime.fromisoformat(incident_ts)
                     if 0 <= (inc_ts - ts).total_seconds() <= 60:
-                        if any(p in event for p in affected_files):
+                        if event.get('src_path') in affected_files or event.get('dest_path') in affected_files:
                             f_out.write(line)
         except FileNotFoundError:
             pass

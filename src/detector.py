@@ -30,7 +30,8 @@ class Incident:
     explanation: str # Added for Phase 6
 
 class DetectionEngine:
-    def __init__(self, config: Optional[Dict[str, Any]] = None, incident_log: str = "logs/incidents.jsonl", sandbox_path: str = "data/sandbox/"):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, incident_log: str = "logs/incidents.jsonl", sandbox_path: str = "data/sandbox/",
+                 event_log: Optional[str] = None, evidence_base: str = "data/evidence/"):
         self.incident_log = incident_log
         self.sandbox_path = sandbox_path
 
@@ -59,7 +60,8 @@ class DetectionEngine:
         # Evidence Collection Integration
         self.evidence_collector = EvidenceCollector(
             sandbox_path=self.sandbox_path,
-            event_log_path=self.incident_log if "events" in self.incident_log else "logs/events.jsonl"
+            event_log_path=event_log or (self.incident_log if "events" in self.incident_log else "logs/events.jsonl"),
+            evidence_base_path=evidence_base
         )
 
         # Start the background detection thread

@@ -18,7 +18,7 @@ separate verifier.** Detection and AI are measured too, but they are not the hea
 
 | Folder | What it is | Guide |
 |---|---|---|
-| `src/` | v0 prototype from Oct 2026. Left as it is for your walkthrough (Step 0). | the v0 walkthrough doc |
+| `src/` | v0 prototype from Oct 2026. Same design, with its run-time faults fixed; the original is at commit `ccd3f8b` (Step 0). | the v0 walkthrough doc |
 | `ransomguard/sensor/` | eBPF sensor: sees opens, writes, renames, deletes, mmap, io_uring | 1 |
 | `ransomguard/detect/` | rule detector (primary), canaries, entropy-only and ML detectors (shadow) | 1 |
 | `ransomguard/respond/` | freezer, snapshots, collector, package + seal, responder, restore, agent | 2 |

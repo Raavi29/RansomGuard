@@ -1,7 +1,13 @@
 from flask import Flask, render_template, abort
 import json
 import os
+import sys
 from pathlib import Path
+
+# `python src/dashboard.py` puts src/ on the import path, not the repo root the "src." imports need.
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from src.evidence import IntegrityVerifier
 
 app = Flask(__name__)
