@@ -192,6 +192,14 @@ def test_remote_attack_both_witnesses_and_joint_seal(tmp_path):
     assert all(p["verdict"] == "PASS" and p["names_smb_client"] for p in r["vm_packages"])
     assert r["recovery"]["lost_count"] == 0
     assert r["order_findings"] == []
+    # the packets themselves are sealed, and reading them again names the attacked files
+    from ransomguard.network.smb2 import parse_pcap_file
+
+    caps = sorted((tmp_path / "respond" / "host" / "runs" / r["run"] / "net" / "packages").glob("*/pcap/*"))
+    assert caps, "no packet file in the sealed network package"
+    port = json.loads((caps[0].parents[3] / "chain.jsonl").read_text().splitlines()[0])["body"]["ports"]
+    named = {e.path for c in caps for e in parse_pcap_file(str(c), port) if e.op == "write"}
+    assert named and len(named) >= r["files_attacked_total"] - 1
 
 
 @needs_lab
