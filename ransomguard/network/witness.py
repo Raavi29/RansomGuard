@@ -78,7 +78,9 @@ class NetWitness:
     def start(self) -> "NetWitness":
         self.chain.append("net_start", {"iface": self.iface, "ports": list(self.ports), "vm_run": self.run_id,
                                         "ring_mb": self.ring_mb, "ring_files": self.ring_files})
-        ring = subprocess.Popen(["tcpdump", "-i", self.iface, "-n", "-U", "-s", "0", "-C", str(self.ring_mb), "-W",
+        # With -C, tcpdump gives up root before it opens the first file and then cannot write into our
+        # folder: it exits at once and no packet is kept. -Z root keeps the rights the witness has anyway.
+        ring = subprocess.Popen(["tcpdump", "-Z", "root", "--immediate-mode", "-i", self.iface, "-n", "-U", "-s", "0", "-C", str(self.ring_mb), "-W",
                                  str(self.ring_files), "-w", str(self.ring_dir / "ring.pcap"), self._bpf_filter()],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         live = subprocess.Popen(["tcpdump", "-i", self.iface, "-n", "-U", "-s", "0", "-w", "-", self._bpf_filter()],
@@ -90,13 +92,19 @@ class NetWitness:
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline and self._listening < 2:
             time.sleep(0.05)
+        if self._listening < 2 or any(p.poll() is not None for p in self.procs):
+            err = b" | ".join(self._stderr_tail).decode(errors="replace")[-300:]
+            self.chain.append("net_error", {"error": "capture did not start: " + err})
+            raise RuntimeError("packet capture did not start: " + err)
         self.ready.set()
         return self
 
     _listening = 0
+    _stderr_tail: list = []
 
     def _stderr(self, p: subprocess.Popen) -> None:
         for line in p.stderr:
+            self._stderr_tail = (self._stderr_tail + [line.strip()])[-5:]
             if b"listening on" in line:
                 self._listening += 1
 
@@ -147,6 +155,8 @@ class NetWitness:
                         pb.add_bytes(f"pcap/{f.name}", f.read_bytes(), "tcpdump-ring", "pcap")
                 except OSError:
                     pb.note_skipped(f"pcap/{f.name}", "rotated away while copying")
+            if not any(self.ring_dir.glob("ring.pcap*")):
+                pb.note_skipped("pcap/*", "no packet file in the ring")
             recent = [e for e in self.events if e["t"] >= now - self.window_s]
             pb.add_bytes("net_events.jsonl", "".join(json.dumps(e, sort_keys=True) + "\n" for e in recent).encode(),
                          "smb2-parser", "net-events")
