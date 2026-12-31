@@ -1,17 +1,22 @@
 import json
 import time
 import os
+import sys
 import shutil
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import List, Dict, Any, Optional
 
+# `python src/evaluator.py` puts src/ on the import path, not the repo root the "src." imports need.
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # Import project components
 from src.detector import DetectionEngine, Rule
 from src.simulator import SafeSimulator
 from src.evidence import IntegrityVerifier
+from src.monitor import start_monitoring
 
 @dataclass
 class Scenario:
@@ -32,15 +37,18 @@ class ScenarioResult:
 class Evaluator:
     def __init__(self, sandbox_root: str = "data/sandbox",
                  evidence_root: str = "data/evidence",
-                 logs_root: str = "logs"):
+                 logs_root: str = "logs",
+                 settle_seconds: float = 5.0):
         self.sandbox_root = Path(sandbox_root)
         self.evidence_root = Path(evidence_root)
         self.logs_root = Path(logs_root)
         self.incidents_log = self.logs_root / "incidents.jsonl"
         self.events_log = self.logs_root / "events.jsonl"
+        self.settle_seconds = settle_seconds
 
     def clear_logs(self):
         """Clears incident and event logs before a scenario."""
+        self.logs_root.mkdir(parents=True, exist_ok=True)
         for log in [self.incidents_log, self.events_log]:
             if log.exists():
                 log.unlink()
@@ -54,22 +62,18 @@ class Evaluator:
         scenario_sandbox = self.sandbox_root / f"eval_{scenario.name}"
         scenario_sandbox.mkdir(parents=True, exist_ok=True)
 
-        # Initialize Detector with the specific sandbox path for this scenario
-        detector = DetectionEngine(sandbox_path=str(scenario_sandbox))
-
-        # Start the monitor in a background thread
-        from src.monitor import start_monitoring
-        import threading
-
-        def run_monitor():
-            # Pass the scenario-specific sandbox and logs
-            start_monitoring(str(scenario_sandbox), str(self.logs_root / "events.jsonl"), detector=detector)
-
-        monitor_thread = threading.Thread(target=run_monitor, daemon=True)
-        monitor_thread.start()
-
+        # Create the files before anything is watching: 50 new files cross the thresholds
+        # on their own, so the setup itself used to raise the alert.
         simulator = SafeSimulator(target_dir=str(scenario_sandbox))
         simulator.create_dummy_files(50)
+
+        detector = DetectionEngine(
+            incident_log=str(self.incidents_log),
+            sandbox_path=str(scenario_sandbox),
+            event_log=str(self.events_log),
+            evidence_base=str(self.evidence_root)
+        )
+        observer = start_monitoring(str(scenario_sandbox), str(self.events_log), detector=detector)
 
         start_time = datetime.now(timezone.utc).timestamp()
 
@@ -87,7 +91,13 @@ class Evaluator:
                 if f.exists(): f.write_text("sub-threshold")
 
         # Give the detector a moment to process the queue
-        time.sleep(5)
+        time.sleep(self.settle_seconds)
+
+        # Stop watching before the cleanup below, or its deletes count as activity
+        # and end up in the next scenario's logs.
+        observer.stop()
+        observer.join()
+        detector.stop()
 
         # Analyze results
         detected = False
@@ -187,11 +197,14 @@ class Evaluator:
             json.dump({"metrics": metrics, "details": [asdict(r) for r in results]}, f, indent=4)
 
         # Save Markdown
-        self._generate_summary(metrics, results)
+        self._generate_summary(metrics, results, scenarios)
 
         return metrics, results
 
-    def _generate_summary(self, metrics: Dict, results: List[ScenarioResult]):
+    def _generate_summary(self, metrics: Dict, results: List[ScenarioResult],
+                          scenarios: Optional[List[Scenario]] = None):
+        expected = {s.name: s.expected_state or "None" for s in scenarios or []}
+        os.makedirs("reports", exist_ok=True)
         with open("reports/evaluation_summary.md", "w") as f:
             f.write("# RansomGuard Evaluation Summary\n\n")
             f.write("## Overall Metrics\n")
@@ -205,8 +218,8 @@ class Evaluator:
             f.write("| --- | --- | --- | --- | --- | --- |\n")
             for res in results:
                 lat = f"{res.latency:.2f}s" if res.latency else "N/A"
-                intg = "PASS" if res.integrity else "FAIL"
-                f.write(f"| {res.scenario_name} | {'Malicious' if res.detected else 'Normal'} | {res.detected} | {res.state} | {lat} | {intg} |\n")
+                intg = ("PASS" if res.integrity else "FAIL") if res.detected else "N/A"
+                f.write(f"| {res.scenario_name} | {expected.get(res.scenario_name, 'N/A')} | {res.detected} | {res.state} | {lat} | {intg} |\n")
 
 if __name__ == "__main__":
     # Define Scenarios

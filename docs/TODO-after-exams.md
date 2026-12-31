@@ -4,7 +4,8 @@ Short steps, in order. Nothing here is urgent; there is no deadline. Tick them o
 
 ## A. Understand what was built (about a week, an hour a day)
 
-- [ ] **Step 0:** do the v0 walkthrough (the six-session doc). `src/` is untouched for it.
+- [ ] **Step 0:** do the v0 walkthrough (the six-session doc). For the original code, faults included,
+      use `git checkout ccd3f8b -- src`; `src/` on main has those faults fixed.
 - [ ] Read `docs/learn/00-start-here.md`, then guides 1 to 6. Answer every "check yourself"
       question in your own words before moving on. Ask Claude about any answer you are not sure of.
 - [ ] Run the demo on any Ubuntu machine (or an Ubuntu VM):

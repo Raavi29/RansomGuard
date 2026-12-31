@@ -1,8 +1,13 @@
 import os
-import time
+import sys
 import logging
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
+
+# `python src/monitor.py` puts src/ on the import path, not the repo root the "src." imports need.
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from src.logger import log_event
 from src.detector import DetectionEngine
 
@@ -70,4 +75,15 @@ if __name__ == "__main__":
     # Initialize Detection Engine
     detector = DetectionEngine()
 
-    start_monitoring(DEFAULT_SANDBOX, DEFAULT_LOG, detector=detector)
+    observer = start_monitoring(DEFAULT_SANDBOX, DEFAULT_LOG, detector=detector)
+
+    # The observer is a daemon thread, so the main thread has to stay alive for it.
+    try:
+        while observer.is_alive():
+            observer.join(timeout=1.0)
+    except KeyboardInterrupt:
+        logging.info("Stopping monitor")
+    finally:
+        observer.stop()
+        observer.join()
+        detector.stop()

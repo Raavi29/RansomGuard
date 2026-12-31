@@ -38,8 +38,10 @@ sudo python -m ransomguard.harness.demo --store /tmp/rg-demo       # one sealed 
 
 # v0 prototype (October 2026)
 
-The original prototype is kept unchanged in `src/` (it is the starting point of the
-walkthrough). Its description follows.
+The original prototype lives in `src/` and is the starting point of the walkthrough. Its design and
+rules are unchanged, but the faults that stopped it running end to end are fixed. The code before
+those fixes is at commit [`ccd3f8b`](https://github.com/Raavi29/RansomGuard/tree/ccd3f8b/src).
+Its description follows.
 
 ## RansomGuard v0 - Behavioral Ransomware Detection & Forensics
 
@@ -87,12 +89,21 @@ Once running, access the dashboard at: `http://127.0.0.1:5000`
 ### Run the Simulator
 To test the detector and forensic collection:
 ```bash
-# Initialize the sandbox with dummy files
+# Initialize the sandbox with dummy files. Do this before starting the monitor:
+# 100 new files at once are enough to raise an alert.
 python src/simulator.py --setup
 
-# Simulate a "Confirmed" ransomware pattern
+# With the monitor running in another terminal, simulate a "Confirmed" ransomware pattern
 python src/simulator.py --pattern confirmed
 ```
+
+### Run the Evaluator
+Runs four harmless scenarios (two quiet, two attack-like) through the whole pipeline and writes
+`reports/evaluation_summary.md`:
+```bash
+python src/evaluator.py
+```
+Four scenarios check that the parts work together. They say nothing about detection accuracy.
 
 ### Verify Evidence Integrity
 You can verify an evidence package using the `IntegrityVerifier` in `src/evidence.py`.
@@ -106,9 +117,9 @@ print(results)
 
 ## Testing
 
-Run the full test suite using pytest:
+Run the v0 tests using pytest (`tests/v1` has its own requirements, see above):
 ```bash
-pytest tests/
+pytest tests --ignore=tests/v1
 ```
 The suite includes tests for filesystem monitoring, behavioral rules, forensic integrity, and the monitoring dashboard.
 
